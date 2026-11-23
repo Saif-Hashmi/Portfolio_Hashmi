@@ -15,6 +15,7 @@
 import type { CSSProperties } from "react";
 import { ArrowDown, ArrowRight } from "lucide-react";
 import { site } from "@/config/site";
+import { getResumeLink } from "@/lib/resume";
 import { Avatar } from "@/components/ui/Avatar";
 import { buttonClass } from "@/components/ui/Button";
 import { LocalTime } from "@/components/ui/LocalTime";
@@ -28,6 +29,7 @@ const fade = (ms: number) => ({ "--fade-delay": `${ms}ms` }) as CSSProperties;
 /** Hero */
 export function Hero() {
   const { hero } = site;
+  const resume = getResumeLink();
 
   return (
     <section id="top" aria-labelledby="hero-title" className="relative">
@@ -88,7 +90,8 @@ export function Hero() {
                   />
                 </a>
               </Magnetic>
-              <a href={site.links.resume} download={site.links.resumeFileName} className={buttonClass("ghost")}>
+              {/* Résumé: downloads the PDF, or goes to CONTACT while there's no PDF yet */}
+              <a href={resume.href} download={resume.download} className={buttonClass("ghost")}>
                 {hero.secondaryCta}
                 <ArrowDown size={16} aria-hidden="true" />
               </a>

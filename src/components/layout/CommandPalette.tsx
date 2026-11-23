@@ -38,6 +38,7 @@ import { showToast } from "@/lib/toast";
 import { GithubIcon, LinkedinIcon } from "@/components/ui/BrandIcons";
 import { useThemeToggle } from "./ThemeToggle";
 import type { NavItem } from "./Nav";
+import type { ResumeLink } from "@/lib/resume";
 
 type Command = {
   id: string;
@@ -54,8 +55,9 @@ const EASE_OUT = [0.22, 1, 0.36, 1] as const;
 /**
  * CommandPalette
  * @param items - the same section list the NAV uses
+ * @param resume - where "Download résumé" goes (the PDF, or CONTACT while it's missing)
  */
-export function CommandPalette({ items }: { items: NavItem[] }) {
+export function CommandPalette({ items, resume }: { items: NavItem[]; resume: ResumeLink }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
@@ -154,9 +156,14 @@ export function CommandPalette({ items }: { items: NavItem[] }) {
         keywords: "cv resume pdf",
         icon: ArrowDown,
         run: () => {
+          // No PDF yet → go to the CONTACT section instead.
+          if (!resume.download) {
+            goTo("contact");
+            return;
+          }
           const a = document.createElement("a");
-          a.href = site.links.resume;
-          a.download = site.links.resumeFileName;
+          a.href = resume.href;
+          a.download = resume.download;
           a.click();
         },
       },
@@ -193,7 +200,7 @@ export function CommandPalette({ items }: { items: NavItem[] }) {
       });
     }
     return list;
-  }, [items, pathname, router, toggleTheme]);
+  }, [items, resume, pathname, router, toggleTheme]);
 
   /* ===================== FILTERING ===================== */
   const filtered = useMemo(() => {

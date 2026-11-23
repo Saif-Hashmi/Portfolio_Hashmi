@@ -22,6 +22,7 @@ import { ArrowDown, Command } from "lucide-react";
 import { site } from "@/config/site";
 import { cn, OPEN_PALETTE_EVENT } from "@/lib/utils";
 import { scrollToId, setScrollLocked } from "@/lib/scroll";
+import type { ResumeLink } from "@/lib/resume";
 import { Magnetic } from "@/components/ui/MagneticButton";
 import { Monogram } from "@/components/ui/Monogram";
 import { SocialLinks } from "@/components/ui/SocialLinks";
@@ -76,8 +77,10 @@ function useNavScrollState(paused: boolean) {
 
 /* ===================== HOOK: which section is on screen ===================== */
 /**
- * Watches the home-page sections and returns the id of the one in view.
- * @param ids - section ids to watch
+ * Watches the home-page sections and returns the id of the one in view —
+ * or null when the section in view has no NAV link (HERO, SKILLS, SERVICES),
+ * so the highlight never stays stuck on the previous link.
+ * @param ids - section ids that have a NAV link
  * @param enabled - only true on the home page
  */
 function useActiveSection(ids: string[], enabled: boolean) {
@@ -88,16 +91,17 @@ function useActiveSection(ids: string[], enabled: boolean) {
       setActive(null);
       return;
     }
-    const sections = ids
-      .map((id) => document.getElementById(id))
-      .filter((el): el is HTMLElement => el !== null);
+    // Watch EVERY section on the page (not just the linked ones), so we
+    // notice when the middle of the screen moves onto an unlinked section.
+    const sections = Array.from(document.querySelectorAll<HTMLElement>("main section[id]"));
     if (sections.length === 0) return;
+    const linked = new Set(ids);
 
     // A section counts as "active" when it crosses the middle band of the screen.
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          if (entry.isIntersecting) setActive(entry.target.id);
+          if (entry.isIntersecting) setActive(linked.has(entry.target.id) ? entry.target.id : null);
         });
       },
       { rootMargin: "-45% 0px -50% 0px" },
@@ -122,8 +126,9 @@ function useActiveSection(ids: string[], enabled: boolean) {
  * Nav
  * @param items - section links to show (CERTIFICATES is removed by the layout
  *                when there are no certificates)
+ * @param resume - where the "Resume" buttons go (the PDF, or CONTACT while it's missing)
  */
-export function Nav({ items }: { items: NavItem[] }) {
+export function Nav({ items, resume }: { items: NavItem[]; resume: ResumeLink }) {
   const pathname = usePathname();
   const isHome = pathname === "/";
   const reduce = useReducedMotion();
@@ -176,6 +181,14 @@ export function Nav({ items }: { items: NavItem[] }) {
       history.replaceState(null, "", id === "top" ? "/" : `#${id}`);
     });
   };
+
+  /**
+   * Props for the "Resume" buttons: download the PDF, or — while there's no
+   * PDF yet — behave like the "Contact" link (smooth-scroll to CONTACT).
+   */
+  const resumeLinkProps = resume.download
+    ? { href: resume.href, download: resume.download }
+    : { href: resume.href, onClick: (e: MouseEvent<HTMLAnchorElement>) => onSectionClick(e, "contact") };
 
   return (
     <>
@@ -256,8 +269,7 @@ export function Nav({ items }: { items: NavItem[] }) {
             {/* Résumé download */}
             <Magnetic className="hidden sm:inline-block">
               <a
-                href={site.links.resume}
-                download={site.links.resumeFileName}
+                {...resumeLinkProps}
                 className="bg-btn text-btn-fg hover:bg-btn-hover inline-flex h-10 items-center gap-2 rounded-full px-4 text-sm font-medium transition-colors duration-(--dur-base)"
               >
                 Resume
@@ -346,8 +358,7 @@ export function Nav({ items }: { items: NavItem[] }) {
             >
               <SocialLinks />
               <a
-                href={site.links.resume}
-                download={site.links.resumeFileName}
+                {...resumeLinkProps}
                 className="bg-btn text-btn-fg inline-flex h-11 items-center gap-2 rounded-full px-5 text-sm font-medium"
               >
                 Download résumé <ArrowDown size={14} aria-hidden="true" />

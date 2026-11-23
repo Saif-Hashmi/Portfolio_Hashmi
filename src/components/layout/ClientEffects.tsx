@@ -11,6 +11,7 @@
 
 import dynamic from "next/dynamic";
 import type { NavItem } from "./Nav";
+import type { ResumeLink } from "@/lib/resume";
 
 const Cursor = dynamic(() => import("@/components/effects/Cursor").then((m) => m.Cursor), {
   ssr: false,
@@ -24,12 +25,12 @@ const CommandPalette = dynamic(() => import("./CommandPalette").then((m) => m.Co
 });
 
 /** ClientEffects — mount once in the root layout. */
-export function ClientEffects({ items }: { items: NavItem[] }) {
+export function ClientEffects({ items, resume }: { items: NavItem[]; resume: ResumeLink }) {
   return (
     <>
       <LiveBackground />
       <Cursor />
-      <CommandPalette items={items} />
+      <CommandPalette items={items} resume={resume} />
     </>
   );
 }

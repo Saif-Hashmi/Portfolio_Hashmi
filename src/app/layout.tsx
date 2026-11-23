@@ -41,6 +41,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { getFooterItems, getNavItems, site } from "@/config/site";
 import { brandDark, brandLight } from "@/config/brand";
 import { baseOpenGraph, baseTwitter } from "@/lib/seo";
+import { getResumeLink } from "@/lib/resume";
 import { siteGraphSchema } from "@/lib/structured-data";
 import "@/styles/globals.css";
 
@@ -97,6 +98,8 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   // Section links shared by the NAV, FOOTER and command palette.
   const navItems = getNavItems();
+  // Résumé buttons (NAV + ⌘K): the PDF, or CONTACT while it's missing.
+  const resume = getResumeLink();
 
   return (
     // suppressHydrationWarning: next-themes sets data-theme on <html> before
@@ -131,7 +134,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <Grain />
 
             {/* NAV — fixed top bar */}
-            <Nav items={navItems} />
+            <Nav items={navItems} resume={resume} />
 
             {/* The current page */}
             {children}
@@ -140,7 +143,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <Footer items={getFooterItems()} />
 
             {/* Loaded after hydration: live background, custom cursor, ⌘K palette */}
-            <ClientEffects items={navItems} />
+            <ClientEffects items={navItems} resume={resume} />
             <Toaster />
           </MotionProvider>
         </ThemeProvider>

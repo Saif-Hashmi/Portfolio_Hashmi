@@ -27,6 +27,23 @@ const EASE_OUT = [0.22, 1, 0.36, 1] as const;
 const FIELD =
   "w-full border-0 border-b border-line-strong bg-transparent px-0 py-3 text-[17px] text-fg outline-none transition-colors duration-(--dur-base) placeholder:text-fg-muted focus:border-accent aria-[invalid=true]:border-danger rounded-none";
 
+/* Field order on screen — used to find the FIRST invalid field. */
+const FIELD_ORDER: (keyof ContactInput)[] = ["name", "email", "subject", "message"];
+
+/**
+ * Moves keyboard focus to the first field that has an error.
+ * Looks the field up by name (not by aria-invalid), because React hasn't
+ * re-rendered the error state yet at the moment this runs.
+ * @param form - the contact form
+ * @param errors - field → error message
+ */
+function focusFirstInvalid(form: HTMLFormElement, errors: ContactFieldErrors) {
+  const first = FIELD_ORDER.find((name) => errors[name]);
+  if (!first) return;
+  const field = form.elements.namedItem(first);
+  if (field instanceof HTMLElement) field.focus();
+}
+
 /** Reads the form into a plain object for validation. */
 function readForm(form: HTMLFormElement): Record<keyof ContactInput, FormDataEntryValue | null> {
   const data = new FormData(form);
@@ -47,11 +64,12 @@ export function ContactForm() {
   const [startedAt, setStartedAt] = useState(0);
   useEffect(() => setStartedAt(Date.now()), []);
 
-  /** Validates the whole form; returns true when valid. */
-  const validate = (form: HTMLFormElement): boolean => {
+  /** Validates the whole form; returns the errors ({} when valid). */
+  const validate = (form: HTMLFormElement): ContactFieldErrors => {
     const result = contactSchema.safeParse(readForm(form));
-    setErrors(result.success ? {} : toFieldErrors(result.error));
-    return result.success;
+    const found = result.success ? {} : toFieldErrors(result.error);
+    setErrors(found);
+    return found;
   };
 
   /* ===================== CONTACT FORM — SUBMIT ===================== */
@@ -59,9 +77,10 @@ export function ContactForm() {
     e.preventDefault();
     const form = e.currentTarget;
     setSubmitted(true);
-    if (!validate(form)) {
-      // Focus the first invalid field.
-      form.querySelector<HTMLElement>("[aria-invalid='true']")?.focus();
+    const clientErrors = validate(form);
+    if (Object.keys(clientErrors).length > 0) {
+      // Keyboard / screen-reader users land right on the problem.
+      focusFirstInvalid(form, clientErrors);
       return;
     }
     setStatus("loading");
@@ -77,6 +96,8 @@ export function ContactForm() {
           setErrors(result.fieldErrors ?? {});
           setServerMessage(result.message);
           setStatus("error");
+          // The server found a field problem → focus that field too.
+          if (result.fieldErrors) focusFirstInvalid(form, result.fieldErrors);
         }
       } catch {
         setServerMessage("Something went wrong while sending.");

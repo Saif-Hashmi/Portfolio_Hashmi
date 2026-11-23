@@ -1,0 +1,132 @@
+/* =============================================================================
+   CUSTOM CURSOR — styles (desktop only; the component never renders on touch).
+
+   Parts:  .dot   — 8px accent dot that follows the mouse exactly
+           .ring  — 36px ring that follows with a slight lag
+           .label — text inside the ring ("View", "Open", "Live ↗", "Hi 👋")
+
+   States (set as data-state on .root by Cursor.tsx):
+     default  → dot + thin ring
+     link     → ring grows a little, dot hides (over links & buttons)
+     label    → ring becomes an 88px accent disc showing a label
+     invert   → ring becomes a big disc that inverts colors underneath
+                (mix-blend-mode: difference) — over large headlines
+     hidden   → over text fields (the native text cursor is shown instead)
+
+   HOW TO CHANGE: sizes → --cursor-*; speed of state changes → --cursor-dur.
+   ============================================================================= */
+
+.root {
+  --cursor-ring: 36px;
+  --cursor-dot: 8px;
+  --cursor-dur: 400ms;
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none; /* never blocks clicks */
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+
+.root[data-visible="true"] {
+  opacity: 1;
+}
+
+/* Both followers sit at 0,0 and are moved with transform from JS. */
+.dot,
+.ring {
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform;
+}
+
+/* ---- Dot ---- */
+.dotInner {
+  width: var(--cursor-dot);
+  height: var(--cursor-dot);
+  margin: calc(var(--cursor-dot) / -2) 0 0 calc(var(--cursor-dot) / -2);
+  border-radius: 999px;
+  background: var(--accent);
+  transition: transform var(--cursor-dur) var(--ease-out);
+}
+
+/* ---- Ring ---- */
+.ringInner {
+  width: var(--cursor-ring);
+  height: var(--cursor-ring);
+  margin: calc(var(--cursor-ring) / -2) 0 0 calc(var(--cursor-ring) / -2);
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  transition:
+    transform var(--cursor-dur) var(--ease-out),
+    background-color var(--cursor-dur) var(--ease-out),
+    border-color var(--cursor-dur) var(--ease-out);
+}
+
+.label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--on-accent);
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+
+/* ===================== STATES ===================== */
+
+/* Over links / buttons */
+.root[data-state="link"] .ringInner {
+  transform: scale(1.45);
+  border-color: var(--accent);
+}
+.root[data-state="link"] .dotInner {
+  transform: scale(0);
+}
+
+/* Label disc (project cards, portrait, certificates) */
+.root[data-state="label"] .ringInner {
+  transform: scale(2.45); /* 36px → ~88px */
+  background: var(--accent);
+  border-color: transparent;
+}
+.root[data-state="label"] .dotInner {
+  transform: scale(0);
+}
+.root[data-state="label"] .label {
+  opacity: 1;
+  transition-delay: 80ms;
+}
+
+/* Invert over big text */
+.root[data-state="invert"] .ring {
+  mix-blend-mode: difference;
+}
+.root[data-state="invert"] .ringInner {
+  transform: scale(2.6);
+  background: var(--cursor-invert);
+  border-color: transparent;
+}
+.root[data-state="invert"] .dotInner {
+  transform: scale(0);
+}
+
+/* Over text fields: hide everything, the native I-beam takes over */
+.root[data-state="hidden"] {
+  opacity: 0;
+}
+
+/* Mouse button held down: ring tightens slightly */
+.root[data-pressed="true"] .ringInner {
+  transform: scale(0.85);
+}
+.root[data-pressed="true"][data-state="label"] .ringInner {
+  transform: scale(2.2);
+}

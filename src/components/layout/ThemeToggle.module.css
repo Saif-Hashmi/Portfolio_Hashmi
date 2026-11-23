@@ -1,0 +1,151 @@
+/* =============================================================================
+   THEME TOGGLE — styles for the sun ↔ moon button in the NAV (top right).
+
+   The icon is ONE svg that morphs (not two swapped icons):
+     • Light theme → SUN : small core circle + 8 rays
+     • Dark theme  → MOON: big core circle with a "bite" taken out by a
+                           sliding mask circle; rays shrink away
+   The state is driven by <html data-theme="…">, so it is correct from the very
+   first paint (no waiting for JavaScript).
+
+   HOW TO CHANGE
+   • Morph speed: --tt-dur below.  • Button size: .button width/height.
+   ============================================================================= */
+
+.button {
+  --tt-dur: var(--dur-slow);
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--fg);
+  cursor: pointer;
+  transition:
+    border-color var(--dur-base) var(--ease-out),
+    background-color var(--dur-base) var(--ease-out),
+    color var(--dur-base) var(--ease-out);
+}
+
+/* Hover (desktop only): border picks up the accent, soft tint fills in. */
+@media (hover: hover) and (pointer: fine) {
+  .button:hover {
+    border-color: var(--line-strong);
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+  }
+}
+
+.icon {
+  width: 20px;
+  height: 20px;
+  overflow: visible;
+  transition: transform var(--tt-dur) var(--ease-out);
+}
+
+/* ===================== SUN ↔ MOON MORPH ===================== */
+
+/* The core circle. Base radius is the moon size (r=9); the sun scales it down. */
+.core {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform var(--tt-dur) var(--ease-out);
+}
+
+/* The mask circle that "bites" the core to form a crescent. */
+.bite {
+  transition: transform var(--tt-dur) var(--ease-out);
+}
+
+/* The 8 rays around the sun. */
+.rays {
+  transform-origin: 12px 12px;
+  transition:
+    transform var(--tt-dur) var(--ease-out),
+    opacity calc(var(--tt-dur) * 0.6) var(--ease-out);
+}
+
+/* ---- LIGHT theme: SUN ---- */
+:global([data-theme="light"]) .icon {
+  transform: rotate(0deg);
+}
+:global([data-theme="light"]) .core {
+  transform: scale(0.55);
+}
+:global([data-theme="light"]) .bite {
+  /* Slide the bite completely off the core. */
+  transform: translate(9px, -9px);
+}
+:global([data-theme="light"]) .rays {
+  transform: rotate(0deg) scale(1);
+  opacity: 1;
+}
+
+/* ---- DARK theme: MOON (also the default before JS runs) ---- */
+.icon {
+  transform: rotate(-40deg);
+}
+.core {
+  transform: scale(1);
+}
+.bite {
+  transform: translate(0, 0);
+}
+.rays {
+  transform: rotate(-45deg) scale(0.4);
+  opacity: 0;
+}
+
+/* ===================== TOOLTIP ("Light theme · T") ===================== */
+.tooltip {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px 6px 10px;
+  white-space: nowrap;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--fg-secondary);
+  box-shadow: var(--shadow-card);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition:
+    opacity var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 4px;
+  border: 1px solid var(--line-strong);
+  color: var(--fg);
+}
+
+/* Show the tooltip on hover (desktop) and on keyboard focus. */
+.button:focus-visible .tooltip {
+  opacity: 1;
+  transform: translateY(0);
+}
+@media (hover: hover) and (pointer: fine) {
+  .button:hover .tooltip {
+    opacity: 1;
+    transform: translateY(0);
+    transition-delay: 300ms;
+  }
+}

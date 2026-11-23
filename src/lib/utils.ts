@@ -1,0 +1,42 @@
+/**
+ * UTILS — small helper functions shared across the site.
+ */
+
+/**
+ * Joins class names, skipping empty/false values.
+ * @example cn("a", isActive && "b") → "a b" or "a"
+ */
+export function cn(...classes: Array<string | false | null | undefined>): string {
+  return classes.filter(Boolean).join(" ");
+}
+
+/**
+ * True if a keyboard event happened while typing in a form field — then global
+ * shortcuts (T for theme, ⌘K for the palette) must not steal the key.
+ */
+export function isTypingTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  const tag = target.tagName;
+  return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target.isContentEditable;
+}
+
+/**
+ * Copies text to the clipboard.
+ * @returns true on success
+ */
+export async function copyToClipboard(text: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** True when the visitor asked the OS for reduced motion. Client-only. */
+export function prefersReducedMotion(): boolean {
+  return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+/** Name of the custom event that opens the command palette from anywhere. */
+export const OPEN_PALETTE_EVENT = "open-command-palette";

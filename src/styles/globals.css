@@ -1,0 +1,429 @@
+/* =============================================================================
+   GLOBAL STYLES & DESIGN TOKENS — controls the look of the ENTIRE website.
+
+   This file holds every color, font, spacing value, radius and animation
+   timing used on the site, for BOTH themes:
+     - Dark theme  "Editorial Night"  → the `:root, [data-theme="dark"]` block
+     - Light theme "Swiss Paper"      → the `[data-theme="light"]` block
+
+   Components never use hard-coded hex values — they read these variables.
+   So changing a value here changes it everywhere.
+
+   ─────────────────────────────────────────────────────────────────────────────
+   HOW TO CHANGE
+   ─────────────────────────────────────────────────────────────────────────────
+   • Accent color (links, buttons, cursor dot, highlights):
+       edit --accent (decorative) and --accent-ink (text-safe version) in BOTH
+       theme blocks below. Keep --accent-ink readable on the background
+       (WCAG AA = contrast ratio ≥ 4.5:1).
+   • Background / text colors: edit --bg, --surface, --fg, --fg-secondary.
+   • Fonts: fonts are loaded in src/app/fonts.ts. The variables
+       --font-serif / --font-sans / --font-mono below are filled in from there.
+   • Animation speed: edit --dur-* and --ease-* in the MOTION block.
+   • Page width / side margins: edit --container-max and --gutter.
+   • Space between sections: edit --section-gap.
+   ============================================================================= */
+
+@import "tailwindcss";
+
+/* Tailwind `dark:` utilities follow our data-theme attribute (not the OS). */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* =============================================================================
+   THEME TOKENS — DARK  "Editorial Night"  (also the fallback with no JS)
+   Feeling: luxury magazine at night, cinematic and calm.
+   ============================================================================= */
+:root,
+[data-theme="dark"] {
+  /* Tells the browser to draw native UI (scrollbars, form controls) dark. */
+  color-scheme: dark;
+
+  /* ---- Surfaces ----------------------------------------------------------
+     --bg       page background (behind everything)
+     --surface  cards, menus, inputs — one step "lifted" from the page
+     --surface-2 a second, slightly brighter lift (hover states, chips)     */
+  --bg: #0a0a0b;
+  --surface: #111113;
+  --surface-2: #17171a;
+
+  /* ---- Lines -------------------------------------------------------------
+     Hairline borders & dividers. --line-strong is for hovered borders.     */
+  --line: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.16);
+
+  /* ---- Text --------------------------------------------------------------
+     --fg            headlines and body text (warm ivory)
+     --fg-secondary  sub-text, descriptions, metadata (passes AA: 6.7:1)
+     --fg-muted      DECORATIVE ONLY: big outline numbers, disabled states.
+                     It does NOT pass contrast for small text — don't use it
+                     for anything a visitor must read.                       */
+  --fg: #edeae4;
+  --fg-secondary: #9a968f;
+  --fg-muted: #5e5b56;
+
+  /* ---- Accent: warm amber ------------------------------------------------
+     Use sparingly: links, active states, ONE highlight phrase in the hero,
+     the cursor dot.
+     --accent       decorative use (lines, dots, glows, focus rings)
+     --accent-ink   accent used as TEXT (here same as accent: 10:1 on bg)
+     --accent-soft  transparent tint for glows / hover backgrounds
+     --on-accent    text placed ON an accent-colored background            */
+  --accent: #f2a541;
+  --accent-ink: #f2a541;
+  --accent-soft: rgba(242, 165, 65, 0.14);
+  --on-accent: #0a0a0b;
+
+  /* ---- Buttons (primary CTA) ---------------------------------------------
+     Dark theme: amber button with near-black text.                        */
+  --btn-bg: #f2a541;
+  --btn-fg: #0a0a0b;
+  --btn-bg-hover: #f6b860;
+
+  /* ---- Status ------------------------------------------------------------
+     Green "available" dot (hero status pill, About badge) and form errors. */
+  --success: #4ade80;
+  --danger: #f87171;
+
+  /* ---- Effects -----------------------------------------------------------
+     --grain-opacity  film-grain overlay strength (spec: 3–4%)
+     --shadow-card    soft drop shadow under lifted cards
+     --glass          translucent nav background once you scroll         */
+  --grain-opacity: 0.035;
+  --shadow-card: 0 20px 60px -20px rgba(0, 0, 0, 0.6);
+  --glass: rgba(10, 10, 11, 0.62);
+
+  /* ---- Hero grid lines (only visible in the light theme) ---------------- */
+  --hero-grid-line: transparent;
+
+  /* ---- Live background colors (read by the LiveBackground shader) -------
+     Written as "r g b" (0–255) so JavaScript can parse them easily.
+     glow-a / glow-b are the two soft colored glows in the fog.            */
+  --bg-fog-base: 10 10 11;
+  --bg-fog-glow-a: 242 165 65; /* faint amber */
+  --bg-fog-glow-b: 92 98 214; /* faint indigo */
+  --bg-fog-strength: 0.2; /* glow opacity, spec 15–25% */
+  --bg-particle: 237 234 228; /* particle + constellation line color */
+}
+
+/* =============================================================================
+   THEME TOKENS — LIGHT  "Swiss Paper"
+   Feeling: Swiss International Style poster, precise and airy.
+   ============================================================================= */
+[data-theme="light"] {
+  color-scheme: light;
+
+  /* Surfaces: warm paper page, brighter paper cards. */
+  --bg: #f4f2ed;
+  --surface: #fbfaf7;
+  --surface-2: #efece6;
+
+  /* Lines */
+  --line: rgba(17, 17, 17, 0.1);
+  --line-strong: rgba(17, 17, 17, 0.22);
+
+  /* Text — --fg-muted is DECORATIVE ONLY (3.1:1, fails AA for small text). */
+  --fg: #121212;
+  --fg-secondary: #55524d;
+  --fg-muted: #8c8882;
+
+  /* Accent: burnt vermilion.
+     #D94A1E only reaches 3.8:1 on paper, which fails AA for normal text, so
+     text uses the slightly deeper --accent-ink (#B23A12 ≈ 5.3:1).          */
+  --accent: #d94a1e;
+  --accent-ink: #b23a12;
+  --accent-soft: rgba(217, 74, 30, 0.1);
+  --on-accent: #ffffff;
+
+  /* Buttons: Swiss-style ink-black button with paper text. */
+  --btn-bg: #121212;
+  --btn-fg: #f4f2ed;
+  --btn-bg-hover: #2a2826;
+
+  --success: #16a34a;
+  --danger: #b91c1c;
+
+  --grain-opacity: 0.03;
+  --shadow-card: 0 20px 50px -24px rgba(40, 30, 20, 0.25);
+  --glass: rgba(244, 242, 237, 0.7);
+
+  /* Very faint 12-column grid lines in the HERO only. */
+  --hero-grid-line: rgba(17, 17, 17, 0.05);
+
+  /* Live background: paper fog with soft peach and stone glows (10–15%). */
+  --bg-fog-base: 244 242 237;
+  --bg-fog-glow-a: 240 168 130; /* soft peach */
+  --bg-fog-glow-b: 168 160 148; /* stone */
+  --bg-fog-strength: 0.13;
+  --bg-particle: 18 18 18;
+}
+
+/* =============================================================================
+   SHARED TOKENS — the same in both themes
+   ============================================================================= */
+:root {
+  /* ---- Typography ---------------------------------------------------------
+     Font families come from next/font (src/app/fonts.ts) via the
+     --font-*-loaded variables. The names after them are fallbacks.          */
+  --font-serif: var(--font-serif-loaded), "Instrument Serif", "Times New Roman", serif;
+  --font-sans:
+    var(--font-sans-loaded), "Geist", "Inter Tight", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono-loaded), "Geist Mono", "JetBrains Mono", ui-monospace, monospace;
+
+  /* ---- Fluid type scale ---------------------------------------------------
+     clamp(MIN, PREFERRED, MAX): text grows smoothly with the screen.
+     --text-hero also scales with viewport HEIGHT (vh) so the hero fits on
+     short laptop screens (≈700–800 px tall). Make the hero bigger/smaller
+     by changing the middle values.                                        */
+  --text-hero: clamp(3rem, min(8.2vw, 13.5vh), 10.5rem);
+  --text-display: clamp(2.5rem, 5.6vw, 6rem); /* big section lines, e.g. CONTACT */
+  --text-h2: clamp(2rem, 3.6vw, 3.75rem); /* section headings */
+  --text-h3: clamp(1.375rem, 1.8vw, 1.875rem); /* card / case study titles */
+  --text-body-lg: clamp(1.0625rem, 1.1vw, 1.25rem); /* lead paragraphs */
+  --text-body: 1.0625rem; /* 17px body text */
+  --text-small: 0.9375rem; /* 15px */
+  --text-mono: 0.75rem; /* 12px mono labels (uppercase, tracked) */
+
+  /* ---- Layout ------------------------------------------------------------
+     --container-max  max width of content (only background + marquee go wider)
+     --gutter         left/right page margin
+     --section-gap    vertical space between sections (spec: 160–200px desktop) */
+  --container-max: 1320px;
+  --gutter: clamp(24px, 5vw, 80px);
+  --section-gap: clamp(112px, 13vw, 200px);
+  --nav-height: 72px;
+
+  /* ---- Radius (restrained, no bubbly UI) --------------------------------- */
+  --radius-sm: 6px; /* buttons, chips, inputs */
+  --radius-card: 14px; /* cards, portrait frame */
+  --radius-full: 999px; /* pills, dots */
+
+  /* ---- MOTION — timing & easing for every animation ----------------------
+     Motion should feel "expensive": slow-in, precise, never bouncy.
+     • Make ALL animations faster/slower: change the --dur-* values.
+     • --ease-out is the global easing (spec: cubic-bezier(0.22, 1, 0.36, 1)).
+     • --ease-in-out is used for the theme-toggle circular reveal.
+     Reduced-motion users get these overridden to near-zero (see bottom). */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-fast: 250ms; /* small hovers, crossfades */
+  --dur-base: 500ms; /* most UI transitions */
+  --dur-slow: 700ms; /* reveals */
+  --dur-slower: 900ms; /* big hero/page moments */
+  --dur-theme: 600ms; /* theme toggle circular reveal */
+}
+
+/* =============================================================================
+   TAILWIND BRIDGE — makes the tokens above usable as Tailwind classes.
+   e.g. `bg-bg`, `bg-surface`, `text-fg`, `text-fg-secondary`, `border-line`,
+   `text-accent-ink`, `font-serif`, `rounded-card`, `ease-out-expo`.
+   `inline` = Tailwind uses the live CSS variable, so theme switching works.
+   ============================================================================= */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-fg: var(--fg);
+  --color-fg-secondary: var(--fg-secondary);
+  --color-fg-muted: var(--fg-muted);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-on-accent: var(--on-accent);
+  --color-btn: var(--btn-bg);
+  --color-btn-fg: var(--btn-fg);
+  --color-btn-hover: var(--btn-bg-hover);
+  --color-success: var(--success);
+  --color-danger: var(--danger);
+
+  --font-serif: var(--font-serif);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+
+  --radius-sm: var(--radius-sm);
+  --radius-card: var(--radius-card);
+
+  --ease-out-expo: var(--ease-out);
+  --ease-in-out-theme: var(--ease-in-out);
+}
+
+/* =============================================================================
+   BASE ELEMENT STYLES
+   ============================================================================= */
+html {
+  background: var(--bg);
+  /* Keeps the page from jumping sideways when the scrollbar appears. */
+  scrollbar-gutter: stable;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  line-height: 1.6;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+}
+
+/* Text selection uses the accent tint. */
+::selection {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* FOCUS RINGS — visible, elegant: accent outline with a 3px offset.
+   Only shown for keyboard users (:focus-visible), never on mouse clicks. */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: var(--radius-sm);
+}
+
+/* Headings default to the display serif. */
+h1,
+h2,
+h3 {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+/* =============================================================================
+   REUSABLE UTILITY CLASSES (used across all sections)
+   ============================================================================= */
+@layer components {
+  /* Page container: max 1320px wide, centered, with fluid side gutters. */
+  .container-site {
+    width: 100%;
+    max-width: calc(var(--container-max) + var(--gutter) * 2);
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+
+  /* Mono label style — section labels like "01 — ABOUT", metadata, numbers. */
+  .label-mono {
+    font-family: var(--font-mono);
+    font-size: var(--text-mono);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    line-height: 1.4;
+  }
+
+  /* Readable paragraph width (spec: max 68 characters per line). */
+  .prose-measure {
+    max-width: 68ch;
+  }
+}
+
+/* =============================================================================
+   CUSTOM CURSOR — hide the native pointer while the custom one is active.
+   (The class is added by src/components/effects/Cursor.tsx on desktop only.)
+   Text fields keep the normal I-beam so typing feels natural.
+   ============================================================================= */
+:root {
+  /* Color of the "invert" cursor disc. White + mix-blend difference = invert. */
+  --cursor-invert: #ffffff;
+}
+html.has-custom-cursor,
+html.has-custom-cursor * {
+  cursor: none !important;
+}
+html.has-custom-cursor :is(input, textarea, [contenteditable="true"]) {
+  cursor: text !important;
+}
+html.has-custom-cursor select {
+  cursor: pointer !important;
+}
+
+/* =============================================================================
+   SMOOTH SCROLL (Lenis) — required helper rules. No need to edit.
+   ============================================================================= */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+.lenis [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
+
+/* =============================================================================
+   THEME SWITCH — View Transitions circular reveal
+   Used by src/components/layout/ThemeToggle.tsx.
+   During a theme switch, <html> gets the class "theme-vt". We turn off the
+   browser's default crossfade so our own circle animation (run from JS on
+   ::view-transition-new(root)) is the only thing you see.
+   To slow it down / speed it up: change --dur-theme above.
+   ============================================================================= */
+html.theme-vt::view-transition-old(root),
+html.theme-vt::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+/* The new theme is drawn on top of the old one while the circle grows. */
+html.theme-vt::view-transition-new(root) {
+  z-index: 2;
+}
+html.theme-vt::view-transition-old(root) {
+  z-index: 1;
+}
+
+/* While switching, freeze all other CSS transitions so nothing "flickers"
+   through intermediate colors under the circle. */
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition: none !important;
+}
+
+/* Fallback for browsers without View Transitions (e.g. older Firefox):
+   a quick 250ms crossfade of colors. */
+html.theme-fade *,
+html.theme-fade *::before,
+html.theme-fade *::after {
+  transition:
+    background-color var(--dur-fast) ease,
+    color var(--dur-fast) ease,
+    border-color var(--dur-fast) ease,
+    fill var(--dur-fast) ease,
+    stroke var(--dur-fast) ease !important;
+}
+
+/* =============================================================================
+   REDUCED MOTION — respected everywhere.
+   Visitors who set "reduce motion" in their OS get (almost) no animation:
+   all durations collapse, so things appear instantly.
+   ============================================================================= */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 1ms;
+    --dur-base: 1ms;
+    --dur-slow: 1ms;
+    --dur-slower: 1ms;
+    --dur-theme: 1ms;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}

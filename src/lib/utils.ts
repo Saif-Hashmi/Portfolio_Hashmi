@@ -1,6 +1,7 @@
 /**
  * UTILS — small helper functions shared across the site.
  */
+import type { CSSProperties } from "react";
 
 /**
  * Joins class names, skipping empty/false values.
@@ -40,3 +41,43 @@ export function prefersReducedMotion(): boolean {
 
 /** Name of the custom event that opens the command palette from anywhere. */
 export const OPEN_PALETTE_EVENT = "open-command-palette";
+
+/**
+ * Name of the custom event that tells the custom CURSOR to re-check what's
+ * under it. Fire it after removing an overlay (lightbox, menu) so the cursor
+ * doesn't stay in a hover state: window.dispatchEvent(new Event(CURSOR_REFRESH_EVENT))
+ */
+export const CURSOR_REFRESH_EVENT = "cursor-refresh";
+
+/**
+ * Style object that delays a scroll reveal (for staggered entrances).
+ * @param ms - delay in milliseconds
+ * @example <div data-reveal style={revealDelay(120)} />
+ */
+export function revealDelay(ms: number): CSSProperties {
+  return { "--reveal-delay": `${ms}ms` } as CSSProperties;
+}
+
+/**
+ * Turns a repo slug into a readable title: "my-cool-app" → "My Cool App".
+ * Keeps common abbreviations upper-case (CPP → C++, API, UI…).
+ */
+export function prettifyName(slug: string): string {
+  const special: Record<string, string> = {
+    cpp: "C++",
+    api: "API",
+    ui: "UI",
+    ai: "AI",
+    mlm: "MLM",
+    sql: "SQL",
+    css: "CSS",
+    html: "HTML",
+    js: "JS",
+    "8086": "8086",
+  };
+  return slug
+    .split(/[-_\s]+/)
+    .filter(Boolean)
+    .map((word) => special[word.toLowerCase()] ?? word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
+}

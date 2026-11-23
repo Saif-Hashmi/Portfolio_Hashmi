@@ -29,7 +29,9 @@
 export type TechItem = {
   /** Name shown on the site, e.g. "Next.js". */
   name: string;
-  /** simple-icons slug for the logo (see https://simpleicons.org). Optional. */
+  /** Logo: a simple-icons slug (see https://simpleicons.org, e.g. "react"),
+   *  or "lucide:<name>" for brands simple-icons no longer has (e.g. "lucide:cloud").
+   *  Leave empty to show the first letter instead. */
   icon?: string;
 };
 
@@ -39,8 +41,6 @@ export type SkillCategory = {
   /** One line: "how I use it". */
   blurb: string;
   items: TechItem[];
-  /** Tile size in the bento grid: "lg" spans wider. */
-  size?: "sm" | "md" | "lg";
 };
 
 export type ExperienceItem = {
@@ -179,9 +179,10 @@ export const site = {
   },
 
   /* --------------------------------------------------------------------------
-     NAVIGATION — the links in the top NAV, mobile menu and FOOTER.
+     NAVIGATION — the links in the top NAV, mobile menu, ⌘K palette and FOOTER.
      `id` must match the section's id on the home page.
-     (CERTIFICATES is hidden automatically when the certificates list is empty.)
+     (CERTIFICATES is hidden automatically in production while the
+     certificates list is empty; in `npm run dev` it's always shown.)
      -------------------------------------------------------------------------- */
   nav: [
     { id: "about", label: "About" },
@@ -252,13 +253,14 @@ export const site = {
   },
 
   /* --------------------------------------------------------------------------
-     SKILLS — the bento grid tiles. Icons are simple-icons slugs.
+     SKILLS — the bento grid tiles (6 tiles; their widths follow an
+     asymmetric pattern set in src/components/sections/Skills.tsx).
+     Icons are simple-icons slugs, or "lucide:<name>".
      -------------------------------------------------------------------------- */
   skills: [
     {
       title: "Languages",
       blurb: "C++ and C for fundamentals and DSA, Python and JavaScript for everything else.",
-      size: "lg",
       items: [
         { name: "C++", icon: "cplusplus" },
         { name: "C", icon: "c" },
@@ -271,7 +273,6 @@ export const site = {
     {
       title: "Frontend",
       blurb: "Responsive, accessible interfaces — currently going deep on React.",
-      size: "md",
       items: [
         { name: "React", icon: "react" },
         { name: "Next.js", icon: "nextdotjs" },
@@ -282,7 +283,6 @@ export const site = {
     {
       title: "Backend",
       blurb: "Small, dependable services that feed real-time dashboards.",
-      size: "md",
       items: [
         { name: "Node.js", icon: "nodedotjs" },
         { name: "Express", icon: "express" },
@@ -293,25 +293,22 @@ export const site = {
     {
       title: "Automation & AI",
       blurb: "n8n workflows and AI agents that take busywork off people's plates.",
-      size: "lg",
       items: [
         { name: "n8n", icon: "n8n" },
-        { name: "AI Agents", icon: "openai" },
-        { name: "Webhooks", icon: "webhooks" },
+        { name: "AI Agents", icon: "lucide:bot" },
+        { name: "Webhooks", icon: "lucide:webhook" },
       ],
     },
     {
       title: "Databases",
       blurb: "Relational modelling and the queries behind the dashboards.",
-      size: "sm",
       items: [{ name: "MySQL", icon: "mysql" }],
     },
     {
       title: "Cloud & Tools",
       blurb: "Azure Storage monitoring, version control and shipping.",
-      size: "md",
       items: [
-        { name: "Azure", icon: "microsoftazure" },
+        { name: "Azure", icon: "lucide:cloud" },
         { name: "Git", icon: "git" },
         { name: "GitHub", icon: "github" },
         { name: "Vercel", icon: "vercel" },
@@ -351,8 +348,11 @@ export const site = {
      */
     liveUrls: {} as Record<string, string>,
     /**
-     * Custom preview images. Example: { "my-app": "/projects/my-app.png" }
-     * (file goes in /public/projects). Otherwise GitHub's auto image is used.
+     * Project card covers. By default each card gets a generated, theme-aware
+     * cover. To use a real screenshot instead, just add
+     * /public/projects/<repo-name>.png (or .jpg / .webp) — it's picked up
+     * automatically. This map is only needed for a different file name/path,
+     * e.g. { "my-app": "/projects/my-app-cover.jpg" }.
      */
     previewImages: {} as Record<string, string>,
     /** How many project cards are shown before "Show all N projects". */
@@ -468,6 +468,11 @@ export const site = {
      FOOTER
      -------------------------------------------------------------------------- */
   footer: {
+    /**
+     * Extra links in the FOOTER "Index" that aren't in the top NAV.
+     * `before` = the id of the link it should appear in front of.
+     */
+    extraLinks: [{ id: "services", label: "Services", before: "contact" }],
     credit: "Designed & built by Saif Hashmi",
     builtWith: "Built with Next.js · Hosted on Vercel",
   },
@@ -476,10 +481,36 @@ export const site = {
 export type Site = typeof site;
 
 /**
- * The NAV links that should actually be shown.
- * Removes "Certificates" automatically while the certificates list is empty.
- * @returns array of { id, label } used by the NAV, FOOTER and command palette
+ * Is the CERTIFICATES section shown?
+ * Yes when you have certificates — and always in development (`npm run dev`),
+ * where sample cards are shown so you can preview the gallery.
+ * In production with an empty list, the section and its links are hidden.
+ */
+export function showCertificates(): boolean {
+  return site.certificates.length > 0 || process.env.NODE_ENV === "development";
+}
+
+/**
+ * The NAV links that should actually be shown (top bar, mobile menu, ⌘K palette).
+ * "Certificates" is included whenever the CERTIFICATES section is shown.
+ * @returns array of { id, label }
  */
 export function getNavItems(): { id: string; label: string }[] {
-  return site.nav.filter((item) => item.id !== "certificates" || site.certificates.length > 0);
+  return site.nav.filter((item) => item.id !== "certificates" || showCertificates());
+}
+
+/**
+ * The links in the FOOTER "Index": the NAV links plus extra sections that
+ * aren't in the top bar (site.footer.extraLinks), kept in page order.
+ * @returns array of { id, label }
+ */
+export function getFooterItems(): { id: string; label: string }[] {
+  const items = [...getNavItems()];
+  for (const extra of site.footer.extraLinks) {
+    const before = items.findIndex((item) => item.id === extra.before);
+    const link = { id: extra.id, label: extra.label };
+    if (before === -1) items.push(link);
+    else items.splice(before, 0, link);
+  }
+  return items;
 }

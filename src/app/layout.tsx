@@ -11,6 +11,7 @@
  *    bar, film grain, toasts, and (loaded after hydration) the custom cursor
  *    and command palette
  *
+ *  • the intro PRELOADER and the scroll-reveal system (HeadScript + RevealObserver)
  *  • the LIVE BACKGROUND: a CSS gradient rendered on the server, with the
  *    WebGL fog + particles fading in on top after hydration
  *
@@ -20,6 +21,7 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { fontVariables } from "./fonts";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
+import { MotionProvider } from "@/components/providers/MotionProvider";
 import { SmoothScroll } from "@/components/effects/SmoothScroll";
 import { Grain } from "@/components/effects/Grain";
 import { BackgroundFallback } from "@/components/effects/live-background/BackgroundFallback";
@@ -27,8 +29,11 @@ import { ScrollProgress } from "@/components/layout/ScrollProgress";
 import { Nav } from "@/components/layout/Nav";
 import { Footer } from "@/components/layout/Footer";
 import { ClientEffects } from "@/components/layout/ClientEffects";
+import { HeadScript } from "@/components/layout/HeadScript";
+import { Preloader } from "@/components/layout/Preloader";
+import { RevealObserver } from "@/components/effects/RevealObserver";
 import { Toaster } from "@/components/ui/Toast";
-import { getNavItems, site } from "@/config/site";
+import { getFooterItems, getNavItems, site } from "@/config/site";
 import "@/styles/globals.css";
 
 /* ===================== METADATA (title, description) ===================== */
@@ -62,34 +67,44 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     // suppressHydrationWarning: next-themes sets data-theme on <html> before
     // React loads, which is expected and harmless.
     <html lang="en" className={fontVariables} suppressHydrationWarning>
+      <head>
+        {/* Runs before paint: enables scroll reveals + decides on the intro preloader */}
+        <HeadScript />
+      </head>
       <body>
         {/* Skip link — first thing keyboard users reach; jumps past the nav */}
         <a
           href="#main"
-          className="label-mono bg-btn text-btn-fg fixed top-3 left-3 z-[100] -translate-y-24 rounded-sm px-4 py-3 transition-transform duration-300 focus:translate-y-0"
+          className="label-mono fixed top-3 left-3 z-[100] -translate-y-24 rounded-sm bg-btn px-4 py-3 text-btn-fg transition-transform duration-300 focus:translate-y-0"
         >
           Skip to content
         </a>
 
         <ThemeProvider>
-          {/* Behaviour + decoration layers (no visible layout) */}
-          <SmoothScroll />
-          <BackgroundFallback />
-          <ScrollProgress />
-          <Grain />
+          <MotionProvider>
+            {/* Intro (first visit per session only) */}
+            <Preloader />
 
-          {/* NAV — fixed top bar */}
-          <Nav items={navItems} />
+            {/* Behaviour + decoration layers (no visible layout) */}
+            <RevealObserver />
+            <SmoothScroll />
+            <BackgroundFallback />
+            <ScrollProgress />
+            <Grain />
 
-          {/* The current page */}
-          {children}
+            {/* NAV — fixed top bar */}
+            <Nav items={navItems} />
 
-          {/* FOOTER */}
-          <Footer items={navItems} />
+            {/* The current page */}
+            {children}
 
-          {/* Loaded after hydration: live background, custom cursor, ⌘K palette */}
-          <ClientEffects items={navItems} />
-          <Toaster />
+            {/* FOOTER */}
+            <Footer items={getFooterItems()} />
+
+            {/* Loaded after hydration: live background, custom cursor, ⌘K palette */}
+            <ClientEffects items={navItems} />
+            <Toaster />
+          </MotionProvider>
         </ThemeProvider>
       </body>
     </html>

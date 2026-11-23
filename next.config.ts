@@ -9,13 +9,16 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  // PROJECTS: ship /public/projects with the server code, so custom project
+  // images are still detected when Vercel refreshes the page hourly (ISR).
+  outputFileTracingIncludes: {
+    "/": ["./public/projects/**/*"],
+  },
   poweredByHeader: false,
   images: {
     // Serve modern formats first (AVIF, then WebP) for smaller files.
     formats: ["image/avif", "image/webp"],
     remotePatterns: [
-      // PROJECTS section: GitHub's auto-generated social preview images.
-      { protocol: "https", hostname: "opengraph.githubassets.com" },
       // GitHub avatars (used as a fallback picture in a few places).
       { protocol: "https", hostname: "avatars.githubusercontent.com" },
     ],

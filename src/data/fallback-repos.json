@@ -1,0 +1,117 @@
+[
+  {
+    "name": "Saif-Hashmi",
+    "html_url": "https://github.com/Saif-Hashmi/Saif-Hashmi",
+    "description": null,
+    "homepage": null,
+    "language": null,
+    "topics": [],
+    "stargazers_count": 0,
+    "forks_count": 0,
+    "fork": false,
+    "archived": false,
+    "has_pages": false,
+    "updated_at": "2026-11-23T07:51:39Z",
+    "pushed_at": "2026-11-23T09:41:12Z"
+  },
+  {
+    "name": "rafique-trading-company-website",
+    "html_url": "https://github.com/Saif-Hashmi/rafique-trading-company-website",
+    "description": "Responsive multi-page business website for Rafique Trading Company, a Lahore garment importer and manufacturer - built with HTML5, CSS3 and JavaScript",
+    "homepage": "https://saif-hashmi.github.io/rafique-trading-company-website/",
+    "language": "HTML",
+    "topics": [
+      "business-website",
+      "css",
+      "github-pages",
+      "html",
+      "javascript",
+      "responsive-design"
+    ],
+    "stargazers_count": 0,
+    "forks_count": 1,
+    "fork": false,
+    "archived": false,
+    "has_pages": true,
+    "updated_at": "2026-11-22T12:52:32Z",
+    "pushed_at": "2026-11-17T07:42:04Z"
+  },
+  {
+    "name": "text-editor-8086-assembly",
+    "html_url": "https://github.com/Saif-Hashmi/text-editor-8086-assembly",
+    "description": "Basic DOS text editor in 8086 Assembly - buffers keyboard input and saves it to a .txt file using INT 21h file I/O (COAL project)",
+    "homepage": "",
+    "language": "Assembly",
+    "topics": [
+      "8086",
+      "assembly",
+      "dosbox",
+      "emu8086",
+      "university-project",
+      "x86-assembly"
+    ],
+    "stargazers_count": 0,
+    "forks_count": 0,
+    "fork": false,
+    "archived": false,
+    "has_pages": false,
+    "updated_at": "2026-11-22T12:51:13Z",
+    "pushed_at": "2026-11-19T21:04:54Z"
+  },
+  {
+    "name": "solarnet-mlm-system-cpp",
+    "html_url": "https://github.com/Saif-Hashmi/solarnet-mlm-system-cpp",
+    "description": "Tree-based multi-level marketing (MLM) solar distribution system in C++ - N-ary tree, linked lists, custom queue and max-heap leaderboard (DSA project)",
+    "homepage": "",
+    "language": "C++",
+    "topics": [
+      "console-application",
+      "cpp",
+      "data-structures",
+      "dsa",
+      "university-project"
+    ],
+    "stargazers_count": 0,
+    "forks_count": 0,
+    "fork": false,
+    "archived": false,
+    "has_pages": false,
+    "updated_at": "2026-11-22T12:50:23Z",
+    "pushed_at": "2026-11-19T20:34:20Z"
+  },
+  {
+    "name": "bank-account-management-system-cpp",
+    "html_url": "https://github.com/Saif-Hashmi/bank-account-management-system-cpp",
+    "description": "Console-based bank account management system in C++ demonstrating OOP concepts",
+    "homepage": "",
+    "language": "C++",
+    "topics": [
+      "bank-management-system",
+      "cpp",
+      "oop",
+      "university-project"
+    ],
+    "stargazers_count": 0,
+    "forks_count": 0,
+    "fork": false,
+    "archived": false,
+    "has_pages": false,
+    "updated_at": "2026-11-22T12:49:22Z",
+    "pushed_at": "2026-11-10T18:50:18Z"
+  },
+  {
+    "name": "Practice-Repo",
+    "html_url": "https://github.com/Saif-Hashmi/Practice-Repo",
+    "description": "This repository is basically for studying and learning git and github professionally; how to work in collaboration.",
+    "homepage": "",
+    "language": "C++",
+    "topics": [],
+    "stargazers_count": 0,
+    "forks_count": 0,
+    "fork": true,
+    "archived": false,
+    "has_pages": false,
+    "updated_at": "2026-11-16T20:17:44Z",
+    "pushed_at": "2026-11-19T20:43:38Z"
+  }
+]

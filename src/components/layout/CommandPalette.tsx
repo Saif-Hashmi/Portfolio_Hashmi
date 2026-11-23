@@ -28,7 +28,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
 } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import { ArrowDown, ArrowUpRight, Copy, CornerDownLeft, Hash, Search, SunMoon } from "lucide-react";
 import { isSet, site } from "@/config/site";
 import { copyToClipboard, OPEN_PALETTE_EVENT } from "@/lib/utils";
@@ -252,7 +252,7 @@ export function CommandPalette({ items }: { items: NavItem[] }) {
   return (
     <AnimatePresence>
       {open && (
-        <motion.div
+        <m.div
           className="fixed inset-0 z-[80] flex items-start justify-center px-4 pt-[14vh]"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -267,7 +267,7 @@ export function CommandPalette({ items }: { items: NavItem[] }) {
           />
 
           {/* ===================== PALETTE PANEL ===================== */}
-          <motion.div
+          <m.div
             ref={dialogRef}
             role="dialog"
             aria-modal="true"
@@ -346,8 +346,8 @@ export function CommandPalette({ items }: { items: NavItem[] }) {
               <span>↑ ↓ to navigate · Enter to run</span>
               <span>{site.initials} · Command</span>
             </div>
-          </motion.div>
-        </motion.div>
+          </m.div>
+        </m.div>
       )}
     </AnimatePresence>
   );

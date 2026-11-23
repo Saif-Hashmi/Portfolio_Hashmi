@@ -7,18 +7,24 @@
  */
 "use client";
 
-import { motion, useScroll } from "motion/react";
+import { useRef } from "react";
+import { useScrollProgress } from "@/lib/use-scroll-progress";
 
 /** ScrollProgress — fixed bar, decorative (hidden from screen readers). */
 export function ScrollProgress() {
-  // scrollYProgress goes from 0 (top) to 1 (bottom of the page).
-  const { scrollYProgress } = useScroll();
+  const barRef = useRef<HTMLDivElement>(null);
+
+  // null = track the whole page (0 at the top → 1 at the bottom).
+  useScrollProgress(null, (progress) => {
+    if (barRef.current) barRef.current.style.transform = `scaleX(${progress})`;
+  });
 
   return (
-    <motion.div
+    <div
+      ref={barRef}
       aria-hidden="true"
       className="bg-accent pointer-events-none fixed inset-x-0 top-0 z-[70] h-[2px] origin-left"
-      style={{ scaleX: scrollYProgress }}
+      style={{ transform: "scaleX(0)" }}
     />
   );
 }

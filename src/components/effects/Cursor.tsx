@@ -14,10 +14,16 @@
  * HOW TO CHANGE
  *   • Ring lag: RING_EASE (0.1 = lazy, 0.3 = tight, 1 = no lag).
  *   • Turn the custom cursor off: remove <Cursor /> in ClientEffects.tsx.
+ *
+ * The look is re-checked not only when the mouse moves, but also when the page
+ * (or any scroll area) scrolls, after clicks and key presses (Esc), and when a component fires
+ * CURSOR_REFRESH_EVENT (e.g. the certificate lightbox closing) — so the cursor
+ * never stays "stuck" in a hover state for something that's no longer under it.
  */
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { CURSOR_REFRESH_EVENT } from "@/lib/utils";
 import styles from "./Cursor.module.css";
 
 /* How quickly the ring catches up with the mouse each frame (0–1). */
@@ -100,20 +106,36 @@ export function Cursor() {
       }
     };
 
-    const onMove = (event: PointerEvent) => {
-      if (event.pointerType !== "mouse") return;
-      mouse.x = event.clientX;
-      mouse.y = event.clientY;
-      dot.style.transform = `translate3d(${mouse.x}px, ${mouse.y}px, 0)`;
-      root.dataset.visible = "true";
-
-      // Update the look based on what's under the pointer.
-      const { state, label: text } = resolveState(event.target as Element | null);
+    /** Sets the cursor's look for the element under the pointer. */
+    const applyState = (target: Element | null) => {
+      const { state, label: text } = resolveState(target);
       if (state !== lastState || (state === "label" && label.textContent !== text)) {
         root.dataset.state = state;
         if (state === "label") label.textContent = text;
         lastState = state;
       }
+    };
+
+    let hasPointer = false; // true once we know where the mouse is
+    let recheckFrame = 0;
+    /** Re-checks what's under the (unmoved) pointer — at most once per frame. */
+    const recheck = () => {
+      if (!hasPointer || recheckFrame) return;
+      recheckFrame = requestAnimationFrame(() => {
+        recheckFrame = 0;
+        applyState(document.elementFromPoint(mouse.x, mouse.y));
+      });
+    };
+
+    const onMove = (event: PointerEvent) => {
+      if (event.pointerType !== "mouse") return;
+      hasPointer = true;
+      mouse.x = event.clientX;
+      mouse.y = event.clientY;
+      dot.style.transform = `translate3d(${mouse.x}px, ${mouse.y}px, 0)`;
+      root.dataset.visible = "true";
+      // Update the look based on what's under the pointer.
+      applyState(event.target as Element | null);
       if (!frame) frame = requestAnimationFrame(tick);
     };
 
@@ -121,16 +143,30 @@ export function Cursor() {
     const onDown = () => (root.dataset.pressed = "true");
     const onUp = () => (root.dataset.pressed = "false");
 
+    /** After a click the page often changes (menus, dialogs) — re-check next frame. */
+    const onClick = () => recheck();
+
     window.addEventListener("pointermove", onMove, { passive: true });
     window.addEventListener("pointerdown", onDown, { passive: true });
     window.addEventListener("pointerup", onUp, { passive: true });
+    window.addEventListener("click", onClick, { passive: true });
+    // Keys like Esc close overlays without moving the mouse.
+    window.addEventListener("keyup", recheck, { passive: true });
+    // capture: true → also hears scrolling inside elements (e.g. the certificate gallery).
+    document.addEventListener("scroll", recheck, { passive: true, capture: true });
+    window.addEventListener(CURSOR_REFRESH_EVENT, recheck);
     document.documentElement.addEventListener("mouseleave", onLeave);
 
     return () => {
       cancelAnimationFrame(frame);
+      cancelAnimationFrame(recheckFrame);
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerdown", onDown);
       window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("click", onClick);
+      window.removeEventListener("keyup", recheck);
+      document.removeEventListener("scroll", recheck, { capture: true });
+      window.removeEventListener(CURSOR_REFRESH_EVENT, recheck);
       document.documentElement.removeEventListener("mouseleave", onLeave);
       document.documentElement.classList.remove("has-custom-cursor");
     };

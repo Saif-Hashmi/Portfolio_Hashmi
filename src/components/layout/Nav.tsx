@@ -18,7 +18,7 @@
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import { ArrowDown, Command } from "lucide-react";
 import { site } from "@/config/site";
 import { cn, OPEN_PALETTE_EVENT } from "@/lib/utils";
@@ -180,7 +180,7 @@ export function Nav({ items }: { items: NavItem[] }) {
   return (
     <>
       {/* ===================== NAV BAR ===================== */}
-      <motion.header
+      <m.header
         initial={false}
         animate={{ y: hidden ? "-100%" : "0%" }}
         transition={{ duration: reduce ? 0 : 0.6, ease: EASE_OUT }}
@@ -200,7 +200,8 @@ export function Nav({ items }: { items: NavItem[] }) {
             aria-label={`${site.name} — back to top`}
           >
             <Monogram size={30} className="text-fg transition-colors duration-(--dur-base) group-hover:text-accent" />
-            <span className="label-mono text-fg-secondary group-hover:text-fg hidden transition-colors sm:inline">
+            {/* Name: hidden on phones and on small laptops (1024–1279px) where the links need the room */}
+            <span className="label-mono text-fg-secondary group-hover:text-fg hidden whitespace-nowrap transition-colors sm:inline lg:hidden xl:inline">
               {site.name}
             </span>
           </Link>
@@ -222,7 +223,7 @@ export function Nav({ items }: { items: NavItem[] }) {
                     {item.label}
                     {/* Animated underline under the active section's link */}
                     {active === item.id && (
-                      <motion.span
+                      <m.span
                         layoutId="nav-underline"
                         className="bg-accent absolute inset-x-3 -bottom-0.5 h-px"
                         transition={{ duration: reduce ? 0 : 0.5, ease: EASE_OUT }}
@@ -290,12 +291,12 @@ export function Nav({ items }: { items: NavItem[] }) {
             </button>
           </div>
         </div>
-      </motion.header>
+      </m.header>
 
       {/* ===================== MOBILE MENU (full screen) ===================== */}
       <AnimatePresence>
         {menuOpen && (
-          <motion.div
+          <m.div
             id="mobile-menu"
             role="dialog"
             aria-modal="true"
@@ -312,7 +313,7 @@ export function Nav({ items }: { items: NavItem[] }) {
                 {items.map((item, i) => (
                   <li key={item.id} className="border-line overflow-hidden border-b">
                     {/* Each link slides up from a mask, staggered */}
-                    <motion.div
+                    <m.div
                       initial={reduce ? { opacity: 0 } : { y: "110%" }}
                       animate={reduce ? { opacity: 1 } : { y: "0%" }}
                       transition={{ duration: 0.7, ease: EASE_OUT, delay: reduce ? 0 : 0.15 + i * 0.06 }}
@@ -330,12 +331,12 @@ export function Nav({ items }: { items: NavItem[] }) {
                           {String(i + 1).padStart(2, "0")}
                         </span>
                       </Link>
-                    </motion.div>
+                    </m.div>
                   </li>
                 ))}
               </ul>
             </nav>
-            <motion.div
+            <m.div
               className="container-site mt-10 flex flex-wrap items-center justify-between gap-4"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -349,8 +350,8 @@ export function Nav({ items }: { items: NavItem[] }) {
               >
                 Download résumé <ArrowDown size={14} aria-hidden="true" />
               </a>
-            </motion.div>
-          </motion.div>
+            </m.div>
+          </m.div>
         )}
       </AnimatePresence>
     </>

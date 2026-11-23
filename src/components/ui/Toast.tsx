@@ -8,7 +8,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import { getToast, subscribeToast } from "@/lib/toast";
 
 /** Toaster — mount once (in the root layout). */
@@ -24,7 +24,7 @@ export function Toaster() {
     >
       <AnimatePresence>
         {toast && (
-          <motion.div
+          <m.div
             key={toast.id}
             initial={{ opacity: 0, y: reduce ? 0 : 12 }}
             animate={{ opacity: 1, y: 0 }}
@@ -33,7 +33,7 @@ export function Toaster() {
             className="label-mono bg-btn text-btn-fg rounded-full px-5 py-3 shadow-(--shadow-card)"
           >
             {toast.text}
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
     </div>

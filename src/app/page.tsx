@@ -1,88 +1,72 @@
 /**
- * HOME PAGE — TEMPORARY "LAYOUT SHELL PREVIEW" (Phase 2).
+ * HOME PAGE — puts all the sections together, in order:
  *
- * Lets you test the NAV (hide on scroll, glass, active underline), the
- * command palette, smooth scroll, cursor states and the FOOTER.
- * In Phase 4 it is replaced with the real sections (HERO, ABOUT, SKILLS, ...).
+ *   01 HERO → ABOUT → SKILLS (+ marquee) → SELECTED WORK → PROJECTS →
+ *   EXPERIENCE → CERTIFICATES (only if you have any) → SERVICES → CONTACT
+ *   (FOOTER comes from the root layout.)
+ *
+ * Section numbers ("02 — ABOUT", …) are generated here automatically, so if a
+ * section is hidden the numbering never has gaps.
+ *
+ * HOW TO REORDER OR REMOVE A SECTION: change the `sections` list below.
+ * The data for PROJECTS is refreshed from GitHub at most once an hour (ISR).
  */
-import { RichText } from "@/components/ui/RichText";
-import { Magnetic } from "@/components/ui/MagneticButton";
-import { SocialLinks } from "@/components/ui/SocialLinks";
-import { site } from "@/config/site";
+import { Suspense, type ReactNode } from "react";
+import { Hero } from "@/components/sections/Hero";
+import { About } from "@/components/sections/about/About";
+import { Skills } from "@/components/sections/skills/Skills";
+import { SelectedWork } from "@/components/sections/SelectedWork";
+import { Projects } from "@/components/sections/projects/Projects";
+import { ProjectsSkeleton } from "@/components/sections/projects/ProjectsSkeleton";
+import { Experience } from "@/components/sections/experience/Experience";
+import { Certificates, getCertificates } from "@/components/sections/certificates/Certificates";
+import { Services } from "@/components/sections/Services";
+import { Contact } from "@/components/sections/contact/Contact";
+import { Section } from "@/components/ui/Section";
 
-/* Placeholder sections so every NAV link has a target. */
-const PLACEHOLDERS = [
-  { id: "about", title: "About" },
-  { id: "work", title: "Selected Work" },
-  { id: "projects", title: "Projects" },
-  { id: "experience", title: "Experience" },
-  { id: "contact", title: "Contact" },
-];
+/* Re-generate this page in the background at most once per hour (GitHub data). */
+export const revalidate = 3600;
+
+/** Two-digit section number, e.g. 2 → "02". */
+const pad = (n: number) => String(n).padStart(2, "0");
 
 export default function HomePage() {
+  const hasCertificates = getCertificates().list.length > 0;
+
+  /* The sections after the HERO, in display order. Each gets its number. */
+  const sections: { key: string; render: (index: string) => ReactNode }[] = [
+    { key: "about", render: (i) => <About index={i} /> },
+    { key: "skills", render: (i) => <Skills index={i} /> },
+    { key: "work", render: (i) => <SelectedWork index={i} /> },
+    {
+      key: "projects",
+      render: (i) => (
+        // While GitHub data loads (rare — normally pre-built), show card skeletons.
+        <Suspense
+          fallback={
+            <Section id="projects" index={i} label="Projects" title="Open work, *straight* from GitHub.">
+              <ProjectsSkeleton />
+            </Section>
+          }
+        >
+          <Projects index={i} />
+        </Suspense>
+      ),
+    },
+    { key: "experience", render: (i) => <Experience index={i} /> },
+    ...(hasCertificates ? [{ key: "certificates", render: (i: string) => <Certificates index={i} /> }] : []),
+    { key: "services", render: (i) => <Services index={i} /> },
+    { key: "contact", render: (i) => <Contact index={i} /> },
+  ];
+
   return (
     <main id="main">
-      {/* ===================== HERO PREVIEW (id="top" → nav glass starts after it) ===================== */}
-      <section id="top" className="relative" aria-labelledby="preview-title">
-        {/* 12-column hairline grid (light theme only) */}
-        <div aria-hidden="true" className="container-site pointer-events-none absolute inset-0">
-          <div className="grid h-full grid-cols-12">
-            {Array.from({ length: 12 }, (_, i) => (
-              <div key={i} className="border-l border-(--hero-grid-line) last:border-r" />
-            ))}
-          </div>
-        </div>
+      {/* 01 — HERO (no label) */}
+      <Hero />
 
-        <div className="container-site relative flex min-h-[100svh] flex-col justify-center gap-10 pt-(--nav-height) pb-16">
-          <p className="label-mono text-fg-secondary">00 — Layout shell preview</p>
-          {/* data-cursor="invert" → the cursor becomes an inverting disc over the headline */}
-          <h1
-            id="preview-title"
-            data-cursor="invert"
-            className="text-(length:--text-hero) leading-[0.95] tracking-[-0.02em]"
-          >
-            {site.hero.headline.map((line) => (
-              <span key={line} className="block">
-                <RichText text={line} />
-              </span>
-            ))}
-          </h1>
-          <div className="flex flex-wrap items-center gap-3">
-            <Magnetic>
-              <a
-                href="#work"
-                className="bg-btn text-btn-fg hover:bg-btn-hover inline-block rounded-full px-6 py-3.5 text-sm font-medium transition-colors duration-(--dur-base)"
-              >
-                {site.hero.primaryCta}
-              </a>
-            </Magnetic>
-            <SocialLinks />
-          </div>
-        </div>
-      </section>
-
-      {/* ===================== PLACEHOLDER SECTIONS ===================== */}
-      {PLACEHOLDERS.map((p, i) => (
-        <section
-          key={p.id}
-          id={p.id}
-          aria-labelledby={`${p.id}-title`}
-          className="container-site border-line flex min-h-[80vh] flex-col justify-center gap-8 border-t py-24"
-        >
-          <p className="label-mono text-accent-ink">
-            {String(i + 2).padStart(2, "0")} — {p.title}
-          </p>
-          <h2 id={`${p.id}-title`} className="text-(length:--text-h2)">
-            {p.title} <em className="text-fg-secondary italic">— coming in Phase 4</em>
-          </h2>
-          {/* Hover this card → cursor shows a "View" label */}
-          <div
-            data-cursor="View"
-            className="border-line bg-surface rounded-card text-fg-secondary grid h-48 max-w-md place-items-center border"
-          >
-            Hover me — cursor label test
-          </div>
-        </section>
+      {/* 02 … — every other section, numbered in order */}
+      {sections.map((section, i) => (
+        <div key={section.key}>{section.render(pad(i + 2))}</div>
       ))}
     </main>
   );

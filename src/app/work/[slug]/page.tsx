@@ -16,6 +16,9 @@ import { ArrowLeft, ArrowRight, Lock } from "lucide-react";
 import { caseStudies, getCaseStudy } from "@/config/case-studies";
 import { site } from "@/config/site";
 import { fadeDelay, revealDelay } from "@/lib/utils";
+import { baseOpenGraph, baseTwitter } from "@/lib/seo";
+import { caseStudySchema } from "@/lib/structured-data";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { TransitionLink } from "@/components/layout/TransitionLink";
 import { Tag } from "@/components/ui/Tag";
 import { ArchitectureDiagram } from "@/components/work/ArchitectureDiagram";
@@ -29,7 +32,8 @@ export function generateStaticParams() {
   return caseStudies.map((cs) => ({ slug: cs.slug }));
 }
 
-/* ===================== SEO — per-page title, description, canonical ===================== */
+/* ===================== SEO — per-page title, description, canonical =====================
+   The preview image comes from ./opengraph-image.tsx (one per case study). */
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const study = getCaseStudy(slug);
@@ -39,8 +43,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     title: `${study.title} · Case Study`,
     description: study.oneLiner,
     alternates: { canonical: url },
-    openGraph: { type: "article", url, title: `${study.title} — Case Study by ${site.name}`, description: study.oneLiner },
-    twitter: { card: "summary_large_image", title: `${study.title} · Case Study`, description: study.oneLiner },
+    openGraph: { ...baseOpenGraph, type: "article", url, title: `${study.title} — Case Study by ${site.name}`, description: study.oneLiner },
+    twitter: { ...baseTwitter, title: `${study.title} · Case Study`, description: study.oneLiner },
   };
 }
 
@@ -74,6 +78,9 @@ export default async function CaseStudyPage({ params }: PageProps) {
 
   return (
     <main id="main">
+      {/* SEO: this case study as a CreativeWork (invisible) */}
+      <JsonLd data={caseStudySchema(study)} />
+
       <article>
         {/* ===================== CASE STUDY — HERO ===================== */}
         <header className="container-site pt-[calc(var(--nav-height)+clamp(40px,8vh,96px))]">

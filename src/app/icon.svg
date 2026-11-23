@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <!-- FAVICON — the "SH" monogram (same paths as src/components/ui/Monogram.tsx).
+       Dark tile with ivory strokes and an amber dot; in a dark browser UI it stays the same.
+       Colors mirror src/config/brand.ts (bg #0A0A0B, fg #EDEAE4, accent #F2A541). -->
+  <rect width="48" height="48" rx="11" fill="#0A0A0B"/>
+  <g fill="none" stroke="#EDEAE4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" transform="translate(1.5 0)">
+    <path d="M20.5 15.5C19.3 13.1 17.2 12 14.6 12 11.3 12 9 14.1 9 17c0 6.6 12 4.3 12 12.4 0 3.8-2.7 6.6-6.5 6.6-3 0-5.3-1.4-6.3-3.8"/>
+    <path d="M28 12v24M40 12v24M28 24h12"/>
+  </g>
+  <circle cx="43.5" cy="36.5" r="1.9" fill="#F2A541"/>
+</svg>

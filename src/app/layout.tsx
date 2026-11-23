@@ -6,7 +6,10 @@
  *  • the global styles + design tokens (src/styles/globals.css)
  *  • the light/dark theme system (no flash on load)
  *  • the "Skip to content" link for keyboard users
- *  • basic metadata (full SEO is added in Phase 7)
+ *  • SEO: default title/description, Open Graph + Twitter cards, robots,
+ *    Google Search Console verification, and the site-wide JSON-LD
+ *    (Person + WebSite — src/lib/structured-data.ts). Preview image:
+ *    src/app/opengraph-image.tsx. Icons: src/app/icon.svg, apple-icon.tsx.
  *  • the layout shell: NAV, FOOTER, smooth scroll (Lenis), scroll progress
  *    bar, film grain, toasts, and (loaded after hydration) the custom cursor
  *    and command palette
@@ -15,7 +18,7 @@
  *  • the LIVE BACKGROUND: a CSS gradient rendered on the server, with the
  *    WebGL fog + particles fading in on top after hydration
  *
- * Later phases add here: JSON-LD structured data.
+ * HOW TO CHANGE the title/description/keywords: src/config/site.ts → seo.
  */
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
@@ -34,25 +37,56 @@ import { Preloader } from "@/components/layout/Preloader";
 import { PageTransitions } from "@/components/layout/PageTransitions";
 import { RevealObserver } from "@/components/effects/RevealObserver";
 import { Toaster } from "@/components/ui/Toast";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { getFooterItems, getNavItems, site } from "@/config/site";
+import { brandDark, brandLight } from "@/config/brand";
+import { baseOpenGraph, baseTwitter } from "@/lib/seo";
+import { siteGraphSchema } from "@/lib/structured-data";
 import "@/styles/globals.css";
 
-/* ===================== METADATA (title, description) ===================== */
+/* ===================== SEO — SITE-WIDE METADATA =====================
+   Pages can override any of this (e.g. the case study pages set their own
+   title, description, canonical URL and preview). */
+const gscVerification = process.env.NEXT_PUBLIC_GSC_VERIFICATION;
+
 export const metadata: Metadata = {
+  // All relative URLs (canonical, OG images) are made absolute with this.
   metadataBase: new URL(site.url),
   title: { default: site.seo.defaultTitle, template: site.seo.titleTemplate },
   description: site.seo.description,
+  keywords: site.seo.keywords,
+  applicationName: site.name,
+  authors: [{ name: site.name, url: site.url }],
+  creator: site.name,
+  category: "technology",
+  formatDetection: { telephone: false, email: false, address: false },
+  // Social previews (LinkedIn, WhatsApp, X…). Image: src/app/opengraph-image.tsx
+  openGraph: {
+    ...baseOpenGraph,
+    type: "website",
+    url: "/",
+    title: site.seo.defaultTitle,
+    description: site.seo.description,
+  },
+  twitter: { ...baseTwitter, title: site.seo.defaultTitle, description: site.seo.description },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 },
+  },
+  // Google Search Console: set NEXT_PUBLIC_GSC_VERIFICATION in .env / Vercel.
+  ...(gscVerification ? { verification: { google: gscVerification } } : {}),
 };
 
 /* ===================== VIEWPORT + THEME COLOR =====================
    theme-color tints the browser UI (mobile address bar) to match each theme.
-   Values match --bg in globals.css. */
+   Values come from src/config/brand.ts (same as --bg in globals.css). */
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#0A0A0B" },
-    { media: "(prefers-color-scheme: light)", color: "#F4F2ED" },
+    { media: "(prefers-color-scheme: dark)", color: brandDark.bg },
+    { media: "(prefers-color-scheme: light)", color: brandLight.bg },
   ],
 };
 
@@ -71,6 +105,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <head>
         {/* Runs before paint: enables scroll reveals + decides on the intro preloader */}
         <HeadScript />
+        {/* SEO: who you are (Person) + this website (WebSite), for Google */}
+        <JsonLd data={siteGraphSchema()} />
       </head>
       <body>
         {/* Skip link — first thing keyboard users reach; jumps past the nav */}

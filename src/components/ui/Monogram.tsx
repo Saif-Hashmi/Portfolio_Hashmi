@@ -3,7 +3,7 @@
  * stroke animation) and the favicon / OG image.
  *
  * Drawn as strokes (not filled letters) so it can be "written" on screen.
- * HOW TO CHANGE: edit the two `d` paths below (48×48 grid). Keep favicon.svg in sync.
+ * HOW TO CHANGE: edit the two `d` paths below (48×48 grid). Keep the favicon (src/app/icon.svg) in sync.
  */
 import type { SVGProps } from "react";
 

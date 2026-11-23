@@ -12,6 +12,9 @@
  * The data for PROJECTS is refreshed from GitHub at most once an hour (ISR).
  */
 import { Suspense, type ReactNode } from "react";
+import type { Metadata } from "next";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { profilePageSchema } from "@/lib/structured-data";
 import { Hero } from "@/components/sections/Hero";
 import { About } from "@/components/sections/about/About";
 import { Skills } from "@/components/sections/skills/Skills";
@@ -26,6 +29,12 @@ import { Section } from "@/components/ui/Section";
 
 /* Re-generate this page in the background at most once per hour (GitHub data). */
 export const revalidate = 3600;
+
+/* SEO: the home page's canonical URL. Title/description/preview come from
+   the root layout (src/app/layout.tsx) and src/config/site.ts → seo. */
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
 /** Two-digit section number, e.g. 2 → "02". */
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -61,6 +70,9 @@ export default function HomePage() {
 
   return (
     <main id="main">
+      {/* SEO: marks this page as your profile page (invisible) */}
+      <JsonLd data={profilePageSchema()} />
+
       {/* 01 — HERO (no label) */}
       <Hero />
 

@@ -43,7 +43,6 @@ export function SelectedWork({ index }: { index: string }) {
                 href={`/work/${cs.slug}`}
                 data-cursor="View"
                 className="group grid items-center gap-8 lg:grid-cols-12 lg:gap-10"
-                aria-label={`${cs.title} — read the case study`}
               >
                 {/* ===================== WORK ROW — ILLUSTRATION ===================== */}
                 <div

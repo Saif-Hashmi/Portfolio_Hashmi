@@ -103,10 +103,24 @@ export function CommandPalette({ items }: { items: NavItem[] }) {
   }, [open, openPalette, closePalette]);
 
   // Lock the page behind and focus the search box while open.
+  // Esc closes from ANYWHERE (even if focus left the search box); Tab from
+  // outside the dialog brings focus back into it.
   useEffect(() => {
     setScrollLocked(open);
-    if (open) requestAnimationFrame(() => inputRef.current?.focus());
-  }, [open]);
+    if (!open) return;
+    requestAnimationFrame(() => inputRef.current?.focus());
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closePalette();
+      } else if (e.key === "Tab" && !dialogRef.current?.contains(document.activeElement)) {
+        e.preventDefault();
+        inputRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, closePalette]);
 
   /* ===================== THE COMMANDS ===================== */
   const commands = useMemo<Command[]>(() => {
@@ -213,10 +227,8 @@ export function CommandPalette({ items }: { items: NavItem[] }) {
 
   /* ===================== KEYBOARD INSIDE THE PALETTE ===================== */
   const onKeyDown = (e: ReactKeyboardEvent<HTMLDivElement>) => {
-    if (e.key === "Escape") {
-      e.preventDefault();
-      closePalette();
-    } else if (e.key === "ArrowDown") {
+    // (Esc is handled on the window — see the effect below — so it works wherever focus is.)
+    if (e.key === "ArrowDown") {
       e.preventDefault();
       setActiveIndex((i) => (filtered.length ? (i + 1) % filtered.length : 0));
     } else if (e.key === "ArrowUp") {

@@ -6,14 +6,15 @@
  *  • Large image with ZOOM (click, or scroll the wheel) and PAN (drag while zoomed).
  *  • Details panel: title, issuer, date, credential ID, skills, plus
  *    "Verify credential ↗" and "Download PDF" (when available).
- *  • Keyboard: ← / → previous/next, Esc closes, + / - zoom. Focus is trapped inside.
+ *  • Keyboard: ← / → previous/next, Esc closes, + / - zoom (work wherever focus is).
+ *    Focus is trapped inside.
  *  • The page behind is blurred and can't scroll.
  *
  * HOW TO CHANGE: max zoom → MAX_ZOOM; click-zoom level → CLICK_ZOOM.
  */
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { animate, AnimatePresence, m, useMotionValue, useReducedMotion } from "motion/react";
 import { ArrowUpRight, ChevronLeft, ChevronRight, Download, X, ZoomIn, ZoomOut } from "lucide-react";
@@ -107,7 +108,10 @@ export function CertificateLightbox({ certificates, index, openedSlug, onIndexCh
   /* ===================== LIGHTBOX — KEYBOARD ===================== */
   const go = (delta: number) => onIndexChange((index + delta + certificates.length) % certificates.length);
 
-  const onKeyDown = (e: ReactKeyboardEvent<HTMLDivElement>) => {
+  /* Listened to on the WINDOW (not just the dialog), so Esc / arrows keep
+     working even after a click on the image moves focus out of the buttons. */
+  const keyHandler = useRef<(e: KeyboardEvent) => void>(() => {});
+  keyHandler.current = (e: KeyboardEvent) => {
     if (e.key === "Escape") {
       e.preventDefault();
       onClose();
@@ -127,7 +131,11 @@ export function CertificateLightbox({ certificates, index, openedSlug, onIndexCh
       if (!items || items.length === 0) return;
       const first = items[0];
       const last = items[items.length - 1];
-      if (e.shiftKey && document.activeElement === first) {
+      // Focus escaped the dialog (e.g. after clicking the image) → bring it back.
+      if (!dialogRef.current?.contains(document.activeElement)) {
+        e.preventDefault();
+        (e.shiftKey ? last : first)?.focus();
+      } else if (e.shiftKey && document.activeElement === first) {
         e.preventDefault();
         last?.focus();
       } else if (!e.shiftKey && document.activeElement === last) {
@@ -136,6 +144,12 @@ export function CertificateLightbox({ certificates, index, openedSlug, onIndexCh
       }
     }
   };
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => keyHandler.current(e);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   if (!cert) return null;
 
@@ -162,7 +176,6 @@ export function CertificateLightbox({ certificates, index, openedSlug, onIndexCh
         role="dialog"
         aria-modal="true"
         aria-labelledby="lightbox-title"
-        onKeyDown={onKeyDown}
         className="relative grid max-h-full w-full max-w-[1280px] gap-4 lg:grid-cols-[1fr_340px]"
       >
         {/* ===================== LIGHTBOX — IMAGE STAGE ===================== */}

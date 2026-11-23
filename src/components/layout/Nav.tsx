@@ -243,11 +243,12 @@ export function Nav({ items }: { items: NavItem[] }) {
               type="button"
               onClick={() => window.dispatchEvent(new Event(OPEN_PALETTE_EVENT))}
               className="border-line text-fg-secondary hover:text-fg hover:border-line-strong label-mono hidden h-10 items-center gap-2 rounded-full border px-3.5 transition-colors lg:inline-flex"
-              aria-label="Open command palette"
               aria-keyshortcuts="Control+K Meta+K"
             >
-              {isMac ? <Command size={13} aria-hidden="true" /> : <span>Ctrl</span>}
+              {/* Visible "Ctrl K" is part of the accessible name (WCAG 2.5.3 Label in Name) */}
+              {isMac ? <Command size={13} aria-label="Command" /> : <span>Ctrl</span>}
               <span>K</span>
+              <span className="sr-only">— open command palette</span>
             </button>
 
             <ThemeToggle />

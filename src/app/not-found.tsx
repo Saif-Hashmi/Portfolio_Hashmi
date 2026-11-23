@@ -46,9 +46,12 @@ export default function NotFound() {
           <ArrowLeft size={16} aria-hidden="true" className="transition-transform duration-(--dur-base) group-hover:-translate-x-1" />
           Back home
         </TransitionLink>
-        <TransitionLink href={`/work/${caseStudies[0]?.slug ?? ""}`} className={buttonClass("ghost")}>
-          Or read a case study
-        </TransitionLink>
+        {/* Only while there are case studies to read */}
+        {caseStudies[0] && (
+          <TransitionLink href={`/work/${caseStudies[0].slug}`} className={buttonClass("ghost")}>
+            Or read a case study
+          </TransitionLink>
+        )}
       </div>
     </main>
   );

@@ -1,7 +1,7 @@
 /**
  * HOME PAGE — puts all the sections together, in order:
  *
- *   01 HERO → ABOUT → SKILLS (+ marquee) → SELECTED WORK → PROJECTS →
+ *   01 HERO → ABOUT → SKILLS (+ marquee) → SELECTED WORK (only if you have case studies) → PROJECTS →
  *   EXPERIENCE → CERTIFICATES (only if you have any) → SERVICES → CONTACT
  *   (FOOTER comes from the root layout.)
  *
@@ -26,6 +26,7 @@ import { Certificates, getCertificates } from "@/components/sections/certificate
 import { Services } from "@/components/sections/Services";
 import { Contact } from "@/components/sections/contact/Contact";
 import { Section } from "@/components/ui/Section";
+import { showSelectedWork } from "@/config/site";
 
 /* Re-generate this page in the background at most once per hour (GitHub data). */
 export const revalidate = 3600;
@@ -46,7 +47,7 @@ export default function HomePage() {
   const sections: { key: string; render: (index: string) => ReactNode }[] = [
     { key: "about", render: (i) => <About index={i} /> },
     { key: "skills", render: (i) => <Skills index={i} /> },
-    { key: "work", render: (i) => <SelectedWork index={i} /> },
+    ...(showSelectedWork() ? [{ key: "work", render: (i: string) => <SelectedWork index={i} /> }] : []),
     {
       key: "projects",
       render: (i) => (

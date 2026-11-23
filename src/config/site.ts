@@ -15,10 +15,12 @@
  * PROJECTS, EXPERIENCE, CERTIFICATES, SERVICES, CONTACT, FOOTER) are the same
  * names used in the component files, so searching for one finds everything.
  *
- * The 5 professional case studies (SELECTED WORK) live in
+ * The case studies (SELECTED WORK) live in
  * src/config/case-studies.ts because they are long.
  * ============================================================================
  */
+
+import { caseStudies } from "./case-studies";
 
 /* ============================================================================
    TYPES — describe the shape of the content below. You normally don't need to
@@ -171,7 +173,7 @@ export const site = {
     /** TODO: paste your LinkedIn profile URL. The icon is hidden until you do. */
     linkedin: "TODO_LINKEDIN_URL",
     /** TODO: your public email. Shown in CONTACT, used by "Copy email". */
-    email: "TODO_EMAIL",
+    email: "hashmisaif9@gmail.com",
     /** The résumé PDF in /public/resume. NAV "Resume ↓" and HERO button. */
     resume: "/resume/Saif-Hashmi-Resume.pdf",
     /** File name the browser uses when downloading the résumé. */
@@ -224,7 +226,7 @@ export const site = {
     heading: "Interfaces that feel *calm*, tools that quietly *work*.",
     /** The three paragraphs, first person. */
     paragraphs: [
-      "I'm Saif — a BSCS student in my 5th semester at the University of Management & Technology in Lahore, and a developer building internal tools for a US-based enterprise software company working on B2B integration and EDI.",
+      "I'm Saif — a BSCS student in my 5th semester at the University of Management & Technology in Lahore.",
       "My day-to-day is turning messy operational problems into clear, real-time dashboards: support walls, file monitors and throughput counters that teams actually glance at. I care about the details most people skip — spacing, motion, and the moment an interface stops getting in the way.",
       "Lately I'm going deeper into React and modern frontend, and into AI agents with n8n — automations that take busywork off people's plates. I'm open to internships, junior roles, freelance work and good collaborations.",
     ],
@@ -235,7 +237,7 @@ export const site = {
     portrait: {
       src: "/images/portrait.jpg",
       alt: "Portrait of Saif Hashmi",
-      hasPhoto: false, // TODO_PORTRAIT: set to true after adding portrait.jpg
+      hasPhoto: true, // TODO_PORTRAIT: set to true after adding portrait.jpg
     },
     /**
      * STAT STRIP numbers. No invented numbers:
@@ -243,7 +245,7 @@ export const site = {
      *  - "years coding" is computed from `startedCodingYear` (hidden while null).
      *  - "technologies" is counted from the SKILLS lists below.
      */
-    startedCodingYear: null as number | null, // TODO_START_CODING_YEAR, e.g. 2022
+    startedCodingYear: 2022 as number | null, // TODO_START_CODING_YEAR, e.g. 2022
     /** "Currently" card. */
     currently: {
       learning: "React & modern frontend · AI agents with n8n",
@@ -360,38 +362,21 @@ export const site = {
   },
 
   /* --------------------------------------------------------------------------
-     EXPERIENCE — the timeline. Your employer is intentionally NOT named.
+     EXPERIENCE — the timeline.
      -------------------------------------------------------------------------- */
   experience: [
     {
-      kind: "work",
-      role: "Developer",
-      org: "US-based enterprise software company (B2B integration / EDI platform)",
-      location: "Remote · Lahore",
-      start: "TODO_START_DATE",
-      end: "Present",
-      summary:
-        "Building internal dashboards and monitoring tools that help support and engineering teams see problems before customers do.",
-      bullets: [
-        "Real-time support dashboards and wall displays (Node.js / Express).",
-        "Monitoring for EDI files in Azure Storage (ASP.NET Core Razor Pages).",
-        "FTP/SFTP storage monitoring and shift-based throughput counters.",
-        "Work around EDI / AS2 integrations and REST APIs.",
-      ],
-      tags: ["Node.js", "Express", ".NET", "Azure", "EDI / AS2", "REST"],
-    },
-    {
       kind: "education",
-      role: "BSCS — Bachelor of Science in Computer Science",
+      role: "BSCS — Bachelor in Computer Science",
       org: "University of Management & Technology (UMT)",
       location: "Lahore",
-      start: "TODO_START_YEAR",
-      end: "TODO_GRAD_YEAR",
+      start: "2024",
+      end: "2028",
       summary: "Currently in the 5th semester.",
       bullets: [],
       tags: [],
     },
-  ] satisfies ExperienceItem[],
+  ] as ExperienceItem[],
 
   /** Relevant coursework shown under the BSCS entry. */
   coursework: [
@@ -422,7 +407,34 @@ export const site = {
        featured: true,
      },
      -------------------------------------------------------------------------- */
-  certificates: [] as Certificate[], // TODO_CERTIFICATES
+  certificates: [
+    {
+      slug: "ibm-html-css-js",
+      title: "Introduction to HTML, CSS, & JavaScript",
+      issuer: "IBM · Coursera",
+      issueDate: "2025-06",
+      credentialId: "ZFQ7GSYNN1M3",
+      verifyUrl: "https://coursera.org/verify/ZFQ7GSYNN1M3",
+      image: "/certificates/ibm-html-css-js.jpg",
+      pdf: "/certificates/ibm-html-css-js.pdf",
+      skills: ["HTML5", "CSS3", "JavaScript", "Web Development"],
+      category: "Web Development",
+      featured: true,
+    },
+    {
+      slug: "ai-for-everyone",
+      title: "AI For Everyone",
+      issuer: "DeepLearning.AI · Coursera",
+      issueDate: "2025-06",
+      credentialId: "3VZH9KS71P9B",
+      verifyUrl: "https://coursera.org/verify/3VZH9KS71P9B",
+      image: "/certificates/ai-for-everyone.jpg",
+      pdf: "/certificates/ai-for-everyone.pdf",
+      skills: ["AI Fundamentals", "Machine Learning Concepts", "AI Strategy"],
+      category: "AI & ML",
+      featured: true,
+    },
+  ] as Certificate[], // TODO_CERTIFICATES
 
   /** ACHIEVEMENTS strip under the certificates (optional; hidden if empty). */
   achievements: [] as Achievement[], // TODO_ACHIEVEMENTS (hackathons, dean's list…)
@@ -491,12 +503,24 @@ export function showCertificates(): boolean {
 }
 
 /**
+ * Is the SELECTED WORK section shown?
+ * Yes only when src/config/case-studies.ts has at least one case study.
+ * While it's empty, the section, its links and the /work pages are hidden.
+ */
+export function showSelectedWork(): boolean {
+  return caseStudies.length > 0;
+}
+
+/**
  * The NAV links that should actually be shown (top bar, mobile menu, ⌘K palette).
- * "Certificates" is included whenever the CERTIFICATES section is shown.
+ * "Certificates" is included whenever the CERTIFICATES section is shown,
+ * "Work" whenever the SELECTED WORK section is shown.
  * @returns array of { id, label }
  */
 export function getNavItems(): { id: string; label: string }[] {
-  return site.nav.filter((item) => item.id !== "certificates" || showCertificates());
+  return site.nav.filter(
+    (item) => (item.id !== "certificates" || showCertificates()) && (item.id !== "work" || showSelectedWork()),
+  );
 }
 
 /**

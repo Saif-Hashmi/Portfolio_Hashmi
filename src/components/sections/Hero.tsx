@@ -14,7 +14,7 @@
  */
 import type { CSSProperties } from "react";
 import { ArrowDown, ArrowRight } from "lucide-react";
-import { site } from "@/config/site";
+import { showSelectedWork, site } from "@/config/site";
 import { getResumeLink } from "@/lib/resume";
 import { Avatar } from "@/components/ui/Avatar";
 import { buttonClass } from "@/components/ui/Button";
@@ -81,7 +81,8 @@ export function Hero() {
             {/* CTAs: primary (magnetic) + résumé (ghost) */}
             <div className="hero-fade flex flex-wrap items-center gap-3 lg:col-span-7 lg:justify-end" style={fade(650)}>
               <Magnetic>
-                <a href="#work" className={buttonClass("primary")}>
+                {/* Goes to SELECTED WORK, or to PROJECTS while that section is hidden */}
+                <a href={showSelectedWork() ? "#work" : "#projects"} className={buttonClass("primary")}>
                   {hero.primaryCta}
                   <ArrowRight
                     size={16}

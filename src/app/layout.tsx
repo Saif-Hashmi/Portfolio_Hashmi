@@ -11,7 +11,10 @@
  *    bar, film grain, toasts, and (loaded after hydration) the custom cursor
  *    and command palette
  *
- * Later phases add here: the live background and JSON-LD structured data.
+ *  • the LIVE BACKGROUND: a CSS gradient rendered on the server, with the
+ *    WebGL fog + particles fading in on top after hydration
+ *
+ * Later phases add here: JSON-LD structured data.
  */
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
@@ -19,6 +22,7 @@ import { fontVariables } from "./fonts";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import { SmoothScroll } from "@/components/effects/SmoothScroll";
 import { Grain } from "@/components/effects/Grain";
+import { BackgroundFallback } from "@/components/effects/live-background/BackgroundFallback";
 import { ScrollProgress } from "@/components/layout/ScrollProgress";
 import { Nav } from "@/components/layout/Nav";
 import { Footer } from "@/components/layout/Footer";
@@ -70,6 +74,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <ThemeProvider>
           {/* Behaviour + decoration layers (no visible layout) */}
           <SmoothScroll />
+          <BackgroundFallback />
           <ScrollProgress />
           <Grain />
 
@@ -82,7 +87,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           {/* FOOTER */}
           <Footer items={navItems} />
 
-          {/* Loaded after hydration: custom cursor + ⌘K palette */}
+          {/* Loaded after hydration: live background, custom cursor, ⌘K palette */}
           <ClientEffects items={navItems} />
           <Toaster />
         </ThemeProvider>

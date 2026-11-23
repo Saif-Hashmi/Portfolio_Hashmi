@@ -102,7 +102,9 @@
   --bg-fog-glow-a: 242 165 65; /* faint amber */
   --bg-fog-glow-b: 92 98 214; /* faint indigo */
   --bg-fog-strength: 0.2; /* glow opacity, spec 15–25% */
+  --bg-fog-vignette: 1; /* 1 = darken screen edges slightly, 0 = off */
   --bg-particle: 237 234 228; /* particle + constellation line color */
+  --bg-particle-alpha: 0.55; /* max particle opacity (0–1) */
 }
 
 /* =============================================================================
@@ -154,7 +156,9 @@
   --bg-fog-glow-a: 240 168 130; /* soft peach */
   --bg-fog-glow-b: 168 160 148; /* stone */
   --bg-fog-strength: 0.13;
+  --bg-fog-vignette: 0;
   --bg-particle: 18 18 18;
+  --bg-particle-alpha: 0.4;
 }
 
 /* =============================================================================
@@ -258,8 +262,10 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
+/* NOTE: body has NO background on purpose. The page color is painted by
+   <html> (above), so the fixed LIVE BACKGROUND canvas (z-index -1) can sit
+   between the page color and the content. A body background would hide it. */
 body {
-  background: var(--bg);
   color: var(--fg);
   font-family: var(--font-sans);
   font-size: var(--text-body);

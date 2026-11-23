@@ -7,6 +7,12 @@
  *
  * Returns null if WebGL isn't available; the CSS gradient fallback
  * (BackgroundFallback.tsx) then stays visible instead.
+ *
+ * PERFORMANCE — start-up is split into small steps so it never freezes the
+ * page (Lighthouse "Total Blocking Time"): create the WebGL context → pause →
+ * compile the shader IN THE BACKGROUND (KHR_parallel_shader_compile) while
+ * the page stays responsive → pause → build the program (now instant, the
+ * browser cached the compiled shader).
  */
 import { Mesh, Program, Renderer, Triangle } from "ogl";
 import { fragmentShader, vertexShader } from "./shaders";
@@ -26,11 +32,56 @@ export type Fog = {
 };
 
 /**
- * Creates the fog renderer on a canvas.
- * @param canvas - the <canvas> to draw into
- * @returns a Fog controller, or null if WebGL can't start
+ * Lets the browser handle clicks, scrolling and painting before we continue.
+ * @param ms - how long to wait (0 = just "take turns")
  */
-export function createFog(canvas: HTMLCanvasElement): Fog | null {
+export function yieldToMain(ms = 0): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+/* ===================== FOG — BACKGROUND SHADER COMPILE ===================== */
+/**
+ * Compiles the shaders without blocking the page, so that ogl's own
+ * (blocking) compile afterwards is a cache hit and takes ~1 ms.
+ * If the browser lacks KHR_parallel_shader_compile this does nothing and
+ * ogl simply compiles the normal way.
+ * @param gl - the WebGL context
+ * @param isCancelled - returns true if the background was removed meanwhile
+ */
+async function precompileInBackground(gl: WebGLRenderingContext | WebGL2RenderingContext, isCancelled: () => boolean) {
+  const ext = gl.getExtension("KHR_parallel_shader_compile");
+  if (!ext) return;
+
+  const vs = gl.createShader(gl.VERTEX_SHADER);
+  const fs = gl.createShader(gl.FRAGMENT_SHADER);
+  const program = gl.createProgram();
+  if (!vs || !fs || !program) return;
+  gl.shaderSource(vs, vertexShader);
+  gl.shaderSource(fs, fragmentShader);
+  gl.compileShader(vs);
+  gl.compileShader(fs);
+  gl.attachShader(program, vs);
+  gl.attachShader(program, fs);
+  gl.linkProgram(program);
+
+  // Check about once a frame until the GPU says "done" (never blocks).
+  const deadline = performance.now() + 5000;
+  while (!gl.getProgramParameter(program, ext.COMPLETION_STATUS_KHR) && !isCancelled() && performance.now() < deadline) {
+    await yieldToMain(16);
+  }
+
+  gl.deleteProgram(program);
+  gl.deleteShader(vs);
+  gl.deleteShader(fs);
+}
+
+/**
+ * Creates the fog renderer on a canvas, in small non-blocking steps.
+ * @param canvas - the <canvas> to draw into
+ * @param isCancelled - returns true if the background was removed meanwhile
+ * @returns a Fog controller, or null if WebGL can't start (or was cancelled)
+ */
+export async function createFog(canvas: HTMLCanvasElement, isCancelled: () => boolean): Promise<Fog | null> {
   let renderer: Renderer;
   try {
     renderer = new Renderer({
@@ -47,6 +98,18 @@ export function createFog(canvas: HTMLCanvasElement): Fog | null {
   }
 
   const gl = renderer.gl;
+  const loseContext = () => gl.getExtension("WEBGL_lose_context")?.loseContext();
+
+  // Step 2: compile in the background, with pauses before and after.
+  await yieldToMain();
+  await precompileInBackground(gl, isCancelled);
+  await yieldToMain();
+  if (isCancelled()) {
+    loseContext();
+    return null;
+  }
+
+  // Step 3: build the program (instant now — the shader is cached).
   const geometry = new Triangle(gl);
   const program = new Program(gl, {
     vertex: vertexShader,
@@ -88,7 +151,7 @@ export function createFog(canvas: HTMLCanvasElement): Fog | null {
     destroy() {
       geometry.remove();
       program.remove();
-      gl.getExtension("WEBGL_lose_context")?.loseContext();
+      loseContext();
     },
   };
 }

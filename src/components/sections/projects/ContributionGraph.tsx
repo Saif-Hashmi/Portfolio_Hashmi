@@ -7,7 +7,7 @@
  *
  * Data: src/lib/github.ts → getContributions (refreshed hourly).
  * If the API is down, PROJECTS simply doesn't render this block.
- * HOW TO CHANGE: square size/gap → CELL / GAP; colors → LEVEL_FILL.
+ * HOW TO CHANGE: square size/gap → CELL / GAP / RADIUS; colors → LEVEL_FILL.
  */
 import type { Contributions } from "@/lib/github";
 
@@ -24,6 +24,20 @@ const LEVEL_FILL = [
 ];
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** Corner radius of each day square. */
+const RADIUS = 2;
+
+/**
+ * SVG path commands for one CELL×CELL square with rounded corners.
+ * @param x - left edge
+ * @param y - top edge
+ */
+function roundedSquare(x: number, y: number): string {
+  const r = RADIUS;
+  const s = CELL - 2 * r;
+  return `M${x + r} ${y}h${s}a${r} ${r} 0 0 1 ${r} ${r}v${s}a${r} ${r} 0 0 1 -${r} ${r}h-${s}a${r} ${r} 0 0 1 -${r} -${r}v-${s}a${r} ${r} 0 0 1 ${r} -${r}z`;
+}
 
 /** ContributionGraph */
 export function ContributionGraph({ data }: { data: Contributions }) {
@@ -55,6 +69,16 @@ export function ContributionGraph({ data }: { data: Contributions }) {
 
   const width = weeks.length * (CELL + GAP);
   const height = 7 * (CELL + GAP) + 18;
+
+  /* Build one SVG path per activity level: each day adds a small rounded square. */
+  const levelPaths: string[] = LEVEL_FILL.map(() => "");
+  weeks.forEach((w, col) => {
+    w.forEach((day) => {
+      const row = new Date(`${day.date}T00:00:00Z`).getUTCDay();
+      const level = day.level >= 0 && day.level < LEVEL_FILL.length ? day.level : 0;
+      levelPaths[level] += roundedSquare(col * (CELL + GAP), 18 + row * (CELL + GAP));
+    });
+  });
 
   return (
     <figure className="border-line bg-surface/60 rounded-card mt-16 border p-6 backdrop-blur-sm sm:p-8" data-reveal>
@@ -91,24 +115,10 @@ export function ContributionGraph({ data }: { data: Contributions }) {
               {m.label}
             </text>
           ))}
-          {/* Day squares */}
-          {weeks.map((w, col) =>
-            w.map((day) => {
-              const row = new Date(`${day.date}T00:00:00Z`).getUTCDay();
-              return (
-                <rect
-                  key={day.date}
-                  x={col * (CELL + GAP)}
-                  y={18 + row * (CELL + GAP)}
-                  width={CELL}
-                  height={CELL}
-                  rx={2}
-                  fill={LEVEL_FILL[day.level] ?? LEVEL_FILL[0]}
-                >
-                  <title>{`${day.count} contribution${day.count === 1 ? "" : "s"} on ${day.date}`}</title>
-                </rect>
-              );
-            }),
+          {/* Day squares — ONE <path> per color level (5 elements instead of
+              ~730), which keeps the page light and fast. */}
+          {levelPaths.map((d, level) =>
+            d ? <path key={level} d={d} fill={LEVEL_FILL[level] ?? LEVEL_FILL[0]} /> : null,
           )}
         </svg>
       </div>

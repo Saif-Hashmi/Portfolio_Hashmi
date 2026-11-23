@@ -11,8 +11,11 @@
  *   • < 1024px wide → 30 particles instead of 80
  *
  * Started by LiveBackground.tsx after the page has finished its first paint.
+ * The particles start right away; the WebGL fog is prepared in small
+ * background steps (see fog.ts) and fades in a moment later, so start-up
+ * never freezes the page.
  */
-import { createFog, type Fog } from "./fog";
+import { createFog, yieldToMain, type Fog } from "./fog";
 import { ParticleField, PARTICLES_DESKTOP, PARTICLES_MOBILE, type Pointer } from "./particles";
 import { PaletteBlender, readPalette } from "./theme-colors";
 
@@ -33,7 +36,8 @@ type EngineOptions = {
 export function startLiveBackground({ container, fogCanvas, particleCanvas }: EngineOptions): () => void {
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const ctx = particleCanvas.getContext("2d");
-  const fog: Fog | null = createFog(fogCanvas);
+  let fog: Fog | null = null; // set once the WebGL fog has finished starting (see GO below)
+  let disposed = false;
   const palette = new PaletteBlender(readPalette());
   const pointer: Pointer = { x: -9999, y: -9999, active: false };
 
@@ -48,9 +52,6 @@ export function startLiveBackground({ container, fogCanvas, particleCanvas }: En
   let tabVisible = !document.hidden;
   let onScreen = true;
   let framesSinceHeroCheck = 0;
-
-  /* No WebGL → hide the fog canvas so the CSS gradient fallback shows. */
-  if (!fog) fogCanvas.style.display = "none";
 
   /* ===================== SIZE ===================== */
   const particleCount = () => (window.innerWidth < 1024 ? PARTICLES_MOBILE : PARTICLES_DESKTOP);
@@ -174,14 +175,36 @@ export function startLiveBackground({ container, fogCanvas, particleCanvas }: En
   drawFrame(0); // first frame immediately (this is the only frame with reduced motion)
   start();
 
-  // Fade the canvases in once there's something drawn.
+  // Fade the particles in once there's something drawn.
   requestAnimationFrame(() => {
-    fogCanvas.style.opacity = "1";
     particleCanvas.style.opacity = "1";
   });
 
+  /* ===================== FOG — STARTS IN THE BACKGROUND =====================
+     Until it's ready (or if WebGL is missing) the CSS gradient in
+     BackgroundFallback.tsx shows through, so there's never a blank screen. */
+  void (async () => {
+    await yieldToMain();
+    const ready = await createFog(fogCanvas, () => disposed);
+    if (disposed) {
+      ready?.destroy();
+      return;
+    }
+    if (!ready) {
+      fogCanvas.style.display = "none"; // No WebGL → keep the CSS fallback.
+      return;
+    }
+    fog = ready;
+    fog.resize(width, height);
+    drawStill(); // paint it now if the loop is paused (reduced motion, hidden tab)
+    requestAnimationFrame(() => {
+      fogCanvas.style.opacity = "1";
+    });
+  })();
+
   /* ===================== CLEANUP ===================== */
   return () => {
+    disposed = true;
     stop();
     io.disconnect();
     themeObserver.disconnect();

@@ -15,6 +15,17 @@ const nextConfig: NextConfig = {
     "/": ["./public/projects/**/*"],
   },
   poweredByHeader: false,
+  /* PERFORMANCE — smaller first JavaScript download (~50 kB less).
+     "motion/react" is only a re-export of "framer-motion", but it does it in a
+     way (`import * as fm`) that stops the bundler from removing unused parts,
+     so the FULL animation engine was shipped up front — defeating the lazy
+     loading in src/components/providers/MotionProvider.tsx. Pointing the
+     import straight at "framer-motion" (same code, same API) fixes that.
+     Safe to remove if a future Motion version fixes its entry file. */
+  webpack: (config: { resolve: { alias: Record<string, string> } }) => {
+    config.resolve.alias = { ...config.resolve.alias, "motion/react$": "framer-motion" };
+    return config;
+  },
   images: {
     // Serve modern formats first (AVIF, then WebP) for smaller files.
     formats: ["image/avif", "image/webp"],

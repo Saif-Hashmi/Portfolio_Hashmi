@@ -53,15 +53,15 @@ export async function loadOgFonts(): Promise<OgFont[]> {
 
 /* ===================== OG — PORTRAIT ===================== */
 /**
- * Reads /public/images/portrait.jpg as a data URL (only when hasPhoto is true).
+ * Reads /public/images/avatar.jpg (square crop) as a data URL (only when hasPhoto is true).
  * @returns "data:image/jpeg;base64,…" or null when there's no photo
  */
 export async function loadPortraitDataUrl(): Promise<string | null> {
   const { portrait } = site.about;
   if (!portrait.hasPhoto) return null;
   try {
-    const file = await readFile(path.join(process.cwd(), "public", portrait.src));
-    const type = portrait.src.endsWith(".png") ? "image/png" : "image/jpeg";
+    const file = await readFile(path.join(process.cwd(), "public", portrait.avatarSrc));
+    const type = portrait.avatarSrc.endsWith(".png") ? "image/png" : "image/jpeg";
     return `data:${type};base64,${file.toString("base64")}`;
   } catch {
     return null;

@@ -2,7 +2,7 @@
  * AVATAR — small circular version of the portrait (40px by default).
  * Used next to the HERO status pill and beside the email in CONTACT.
  *
- * Uses /public/images/portrait.jpg once `about.portrait.hasPhoto` is true in
+ * Uses /public/images/avatar.jpg (square crop) once `about.portrait.hasPhoto` is true in
  * src/config/site.ts; until then it shows the "SH" monogram on a soft disc.
  */
 import Image from "next/image";
@@ -25,7 +25,7 @@ export function Avatar({ size = 40, className }: { size?: number; className?: st
       style={{ width: size, height: size }}
     >
       {portrait.hasPhoto ? (
-        <Image src={portrait.src} alt={portrait.alt} width={size * 2} height={size * 2} className="h-full w-full object-cover" />
+        <Image src={portrait.avatarSrc} alt={portrait.alt} width={size * 2} height={size * 2} className="h-full w-full object-cover" />
       ) : (
         <Monogram size={size * 0.6} className="text-fg-secondary" aria-label={portrait.alt} />
       )}

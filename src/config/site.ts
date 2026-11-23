@@ -227,7 +227,7 @@ export const site = {
     /** The three paragraphs, first person. */
     paragraphs: [
       "I'm Saif — a BSCS student in my 5th semester at the University of Management & Technology in Lahore.",
-      "My day-to-day is turning messy operational problems into clear, real-time dashboards: support walls, file monitors and throughput counters that teams actually glance at. I care about the details most people skip — spacing, motion, and the moment an interface stops getting in the way.",
+      "As a student, I enjoy building dashboards, small tools and polished interfaces, and turning messy problems into screens that feel clear and calm. I care about the details most people skip — spacing, motion, and the moment an interface stops getting in the way.",
       "Lately I'm going deeper into React and modern frontend, and into AI agents with n8n — automations that take busywork off people's plates. I'm open to internships, junior roles, freelance work and good collaborations.",
     ],
     /**
@@ -236,6 +236,8 @@ export const site = {
      */
     portrait: {
       src: "/images/portrait.jpg",
+      /** Square face crop for the small round avatars (HERO, CONTACT, OG image). */
+      avatarSrc: "/images/avatar.jpg",
       alt: "Portrait of Saif Hashmi",
       hasPhoto: true, // TODO_PORTRAIT: set to true after adding portrait.jpg
     },
@@ -249,7 +251,7 @@ export const site = {
     /** "Currently" card. */
     currently: {
       learning: "React & modern frontend · AI agents with n8n",
-      building: "Internal monitoring dashboards & this portfolio",
+      building: "University projects & this portfolio",
       reading: "TODO_CURRENTLY_READING", // hidden until filled
     },
   },

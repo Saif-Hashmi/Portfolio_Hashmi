@@ -31,6 +31,7 @@ import { Footer } from "@/components/layout/Footer";
 import { ClientEffects } from "@/components/layout/ClientEffects";
 import { HeadScript } from "@/components/layout/HeadScript";
 import { Preloader } from "@/components/layout/Preloader";
+import { PageTransitions } from "@/components/layout/PageTransitions";
 import { RevealObserver } from "@/components/effects/RevealObserver";
 import { Toaster } from "@/components/ui/Toast";
 import { getFooterItems, getNavItems, site } from "@/config/site";
@@ -87,6 +88,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
 
             {/* Behaviour + decoration layers (no visible layout) */}
             <RevealObserver />
+          <PageTransitions />
             <SmoothScroll />
             <BackgroundFallback />
             <ScrollProgress />

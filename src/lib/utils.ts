@@ -81,3 +81,12 @@ export function prettifyName(slug: string): string {
     .map((word) => special[word.toLowerCase()] ?? word.charAt(0).toUpperCase() + word.slice(1))
     .join(" ");
 }
+
+/**
+ * Style object that delays a page-load fade-up (class "hero-fade").
+ * @param ms - delay in milliseconds
+ * @example <p className="hero-fade" style={fadeDelay(350)} />
+ */
+export function fadeDelay(ms: number): CSSProperties {
+  return { "--fade-delay": `${ms}ms` } as CSSProperties;
+}

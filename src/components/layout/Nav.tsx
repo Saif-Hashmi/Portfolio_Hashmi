@@ -16,7 +16,6 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import { ArrowDown, Command } from "lucide-react";
@@ -27,6 +26,7 @@ import { Magnetic } from "@/components/ui/MagneticButton";
 import { Monogram } from "@/components/ui/Monogram";
 import { SocialLinks } from "@/components/ui/SocialLinks";
 import { ThemeToggle } from "./ThemeToggle";
+import { TransitionLink } from "./TransitionLink";
 
 export type NavItem = { id: string; label: string };
 
@@ -181,6 +181,7 @@ export function Nav({ items }: { items: NavItem[] }) {
     <>
       {/* ===================== NAV BAR ===================== */}
       <m.header
+        data-site-nav
         initial={false}
         animate={{ y: hidden ? "-100%" : "0%" }}
         transition={{ duration: reduce ? 0 : 0.6, ease: EASE_OUT }}
@@ -193,7 +194,7 @@ export function Nav({ items }: { items: NavItem[] }) {
       >
         <div className="container-site flex h-(--nav-height) items-center justify-between gap-6">
           {/* Logo: monogram + name → back to top */}
-          <Link
+          <TransitionLink
             href="/"
             onClick={(e) => onSectionClick(e, "top")}
             className="group flex items-center gap-3"
@@ -204,14 +205,14 @@ export function Nav({ items }: { items: NavItem[] }) {
             <span className="label-mono text-fg-secondary group-hover:text-fg hidden whitespace-nowrap transition-colors sm:inline lg:hidden xl:inline">
               {site.name}
             </span>
-          </Link>
+          </TransitionLink>
 
           {/* Section links (desktop) */}
           <nav aria-label="Primary" className="hidden lg:block">
             <ul className="flex items-center gap-1">
               {items.map((item) => (
                 <li key={item.id}>
-                  <Link
+                  <TransitionLink
                     href={`/#${item.id}`}
                     onClick={(e) => onSectionClick(e, item.id)}
                     aria-current={active === item.id ? "location" : undefined}
@@ -229,7 +230,7 @@ export function Nav({ items }: { items: NavItem[] }) {
                         transition={{ duration: reduce ? 0 : 0.5, ease: EASE_OUT }}
                       />
                     )}
-                  </Link>
+                  </TransitionLink>
                 </li>
               ))}
             </ul>
@@ -318,7 +319,7 @@ export function Nav({ items }: { items: NavItem[] }) {
                       animate={reduce ? { opacity: 1 } : { y: "0%" }}
                       transition={{ duration: 0.7, ease: EASE_OUT, delay: reduce ? 0 : 0.15 + i * 0.06 }}
                     >
-                      <Link
+                      <TransitionLink
                         href={`/#${item.id}`}
                         onClick={(e) => onSectionClick(e, item.id)}
                         autoFocus={i === 0}
@@ -330,7 +331,7 @@ export function Nav({ items }: { items: NavItem[] }) {
                         <span className="label-mono text-fg-secondary">
                           {String(i + 1).padStart(2, "0")}
                         </span>
-                      </Link>
+                      </TransitionLink>
                     </m.div>
                   </li>
                 ))}

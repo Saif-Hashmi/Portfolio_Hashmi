@@ -33,6 +33,7 @@ import { ArrowDown, ArrowUpRight, Copy, CornerDownLeft, Hash, Search, SunMoon } 
 import { isSet, site } from "@/config/site";
 import { copyToClipboard, OPEN_PALETTE_EVENT } from "@/lib/utils";
 import { scrollToId, setScrollLocked } from "@/lib/scroll";
+import { navigateWithTransition } from "@/lib/page-transition";
 import { showToast } from "@/lib/toast";
 import { GithubIcon, LinkedinIcon } from "@/components/ui/BrandIcons";
 import { useThemeToggle } from "./ThemeToggle";
@@ -112,7 +113,7 @@ export function CommandPalette({ items }: { items: NavItem[] }) {
     /** Go to a home-page section (navigates home first from other pages). */
     const goTo = (id: string) => {
       if (pathname === "/") scrollToId(id);
-      else router.push(`/#${id}`);
+      else navigateWithTransition(router.push, id === "top" ? "/" : `/#${id}`);
     };
 
     const list: Command[] = [

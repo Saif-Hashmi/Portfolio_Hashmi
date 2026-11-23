@@ -47,6 +47,7 @@ export function startLiveBackground({ container, fogCanvas, particleCanvas }: En
   let running = false;
   let tabVisible = !document.hidden;
   let onScreen = true;
+  let framesSinceHeroCheck = 0;
 
   /* No WebGL → hide the fog canvas so the CSS gradient fallback shows. */
   if (!fog) fogCanvas.style.display = "none";
@@ -96,6 +97,11 @@ export function startLiveBackground({ container, fogCanvas, particleCanvas }: En
     const delta = now - lastFrame;
     if (delta < MIN_FRAME_MS) return; // cap at 60 fps
     lastFrame = now;
+    // Every ~20 frames, re-check the HERO (the page may have changed without a scroll).
+    if (++framesSinceHeroCheck >= 20) {
+      framesSinceHeroCheck = 0;
+      updateHeroFactor();
+    }
     const clamped = Math.min(delta, 50); // after a hiccup, don't "teleport"
     elapsed += clamped / 1000;
     drawFrame(clamped / (1000 / 60));

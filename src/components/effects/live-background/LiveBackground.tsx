@@ -53,7 +53,7 @@ export function LiveBackground() {
     "absolute inset-0 h-full w-full opacity-0 transition-opacity duration-[1200ms] ease-(--ease-out)";
 
   return (
-    <div ref={containerRef} aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10">
+    <div ref={containerRef} data-site-bg aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10">
       <canvas ref={fogRef} className={canvasClass} />
       <canvas ref={particlesRef} className={canvasClass} />
     </div>

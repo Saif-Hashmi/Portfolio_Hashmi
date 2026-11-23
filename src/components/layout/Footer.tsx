@@ -7,11 +7,11 @@
  *
  * Text: src/config/site.ts → footer, name, nav. Server component (all text in HTML).
  */
-import Link from "next/link";
 import { site } from "@/config/site";
 import { LocalTime } from "@/components/ui/LocalTime";
 import { SocialLinks } from "@/components/ui/SocialLinks";
 import { BackToTop, Wordmark } from "./FooterClient";
+import { TransitionLink } from "./TransitionLink";
 import type { NavItem } from "./Nav";
 
 /**
@@ -42,12 +42,12 @@ export function Footer({ items }: { items: NavItem[] }) {
             <ul className="grid grid-cols-2 gap-x-6 gap-y-2">
               {items.map((item) => (
                 <li key={item.id}>
-                  <Link
+                  <TransitionLink
                     href={`/#${item.id}`}
                     className="text-fg-secondary hover:text-fg text-sm transition-colors duration-(--dur-base)"
                   >
                     {item.label}
-                  </Link>
+                  </TransitionLink>
                 </li>
               ))}
             </ul>

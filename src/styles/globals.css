@@ -262,55 +262,59 @@
 
 /* =============================================================================
    BASE ELEMENT STYLES
+   Inside @layer base on purpose: Tailwind utility classes (e.g. font-mono,
+   leading-[0.95]) can then override these defaults on any element.
    ============================================================================= */
-html {
-  background: var(--bg);
-  /* Keeps the page from jumping sideways when the scrollbar appears. */
-  scrollbar-gutter: stable;
-  -webkit-text-size-adjust: 100%;
-}
+@layer base {
+  html {
+    background: var(--bg);
+    /* Keeps the page from jumping sideways when the scrollbar appears. */
+    scrollbar-gutter: stable;
+    -webkit-text-size-adjust: 100%;
+  }
 
-/* NOTE: body has NO background on purpose. The page color is painted by
-   <html> (above), so the fixed LIVE BACKGROUND canvas (z-index -1) can sit
-   between the page color and the content. A body background would hide it. */
-body {
-  color: var(--fg);
-  font-family: var(--font-sans);
-  font-size: var(--text-body);
-  line-height: 1.6;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  overflow-x: clip;
-}
+  /* NOTE: body has NO background on purpose. The page color is painted by
+     <html> (above), so the fixed LIVE BACKGROUND canvas (z-index -1) can sit
+     between the page color and the content. A body background would hide it. */
+  body {
+    color: var(--fg);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: 1.6;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
+  }
 
-/* Text selection uses the accent tint. */
-::selection {
-  background: var(--accent);
-  color: var(--on-accent);
-}
+  /* Text selection uses the accent tint. */
+  ::selection {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
 
-/* FOCUS RINGS — visible, elegant: accent outline with a 3px offset.
-   Only shown for keyboard users (:focus-visible), never on mouse clicks. */
-:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
-  border-radius: var(--radius-sm);
-}
+  /* FOCUS RINGS — visible, elegant: accent outline with a 3px offset.
+     Only shown for keyboard users (:focus-visible), never on mouse clicks. */
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: var(--radius-sm);
+  }
 
-/* Headings default to the display serif. */
-h1,
-h2,
-h3 {
-  font-family: var(--font-serif);
-  font-weight: 400;
-  letter-spacing: -0.02em;
-  line-height: 1;
-  text-wrap: balance;
-}
+  /* Headings default to the display serif. */
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    text-wrap: balance;
+  }
 
-p {
-  text-wrap: pretty;
+  p {
+    text-wrap: pretty;
+  }
 }
 
 /* =============================================================================
@@ -396,6 +400,70 @@ html.theme-vt::view-transition-new(root) {
 }
 html.theme-vt::view-transition-old(root) {
   z-index: 1;
+}
+
+/* =============================================================================
+   ARCHITECTURE FLOW — the slow moving dashes on case study diagrams.
+   HOW TO CHANGE: speed → animation duration (bigger = slower).
+   ============================================================================= */
+.arch-flow {
+  animation: arch-flow 1.6s linear infinite;
+}
+@keyframes arch-flow {
+  to {
+    stroke-dashoffset: -28;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .arch-flow {
+    animation: none;
+  }
+}
+
+/* =============================================================================
+   PAGE TRANSITIONS — between routes (home ↔ case study ↔ 404).
+   The old page fades out while drifting up 8px; the new page fades in while
+   settling from 12px below. The NAV and the LIVE BACKGROUND get their own
+   transition names (only during page changes) so they stay perfectly still.
+   Started by src/lib/page-transition.ts, which adds html.page-vt.
+   HOW TO CHANGE: speed → the durations below; distance → the translateY values.
+   ============================================================================= */
+html.page-vt [data-site-nav] {
+  view-transition-name: site-nav;
+}
+html.page-vt [data-site-bg] {
+  view-transition-name: site-bg;
+}
+html.page-vt::view-transition-old(root) {
+  animation: page-out 280ms var(--ease-out) both;
+}
+html.page-vt::view-transition-new(root) {
+  animation: page-in 600ms var(--ease-out) 80ms both;
+}
+/* Nav + background: no animation at all (they're identical on both pages). */
+html.page-vt::view-transition-group(site-nav),
+html.page-vt::view-transition-group(site-bg),
+html.page-vt::view-transition-old(site-nav),
+html.page-vt::view-transition-new(site-nav),
+html.page-vt::view-transition-old(site-bg),
+html.page-vt::view-transition-new(site-bg) {
+  animation: none;
+}
+html.page-vt::view-transition-old(site-nav),
+html.page-vt::view-transition-old(site-bg) {
+  display: none;
+}
+@keyframes page-out {
+  to {
+    opacity: 0;
+    transform: translate3d(0, -8px, 0);
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
 }
 
 /* While switching, freeze all other CSS transitions so nothing "flickers"

@@ -7,13 +7,13 @@
  * Hover (desktop): illustration zooms to 1.04, arrow slides diagonally,
  * the frame border warms to the accent; cursor shows "View".
  */
-import Link from "next/link";
 import { ArrowUpRight, Lock } from "lucide-react";
 import { caseStudies } from "@/config/case-studies";
 import { cn, revealDelay } from "@/lib/utils";
 import { Section } from "@/components/ui/Section";
 import { Tag } from "@/components/ui/Tag";
 import { CaseIllustration } from "@/components/work/CaseIllustration";
+import { TransitionLink } from "@/components/layout/TransitionLink";
 
 /** SelectedWork */
 export function SelectedWork({ index }: { index: string }) {
@@ -39,7 +39,7 @@ export function SelectedWork({ index }: { index: string }) {
           const number = String(i + 1).padStart(2, "0");
           return (
             <li key={cs.slug}>
-              <Link
+              <TransitionLink
                 href={`/work/${cs.slug}`}
                 data-cursor="View"
                 className="group grid items-center gap-8 lg:grid-cols-12 lg:gap-10"
@@ -96,7 +96,7 @@ export function SelectedWork({ index }: { index: string }) {
                     />
                   </span>
                 </div>
-              </Link>
+              </TransitionLink>
             </li>
           );
         })}

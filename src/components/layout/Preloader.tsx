@@ -10,7 +10,7 @@
  * "preloading" class (set by HeadScript.tsx before paint) — so it never flashes
  * for visitors who shouldn't see it.
  *
- * HOW TO CHANGE: total length → COUNT_MS + CURTAIN_MS (keep ≤ 1600).
+ * HOW TO CHANGE: total length → COUNT_MS + CURTAIN_MS, hard cap → TOTAL_MS (keep ≤ 1600).
  */
 "use client";
 
@@ -21,6 +21,13 @@ import { INTRO_SESSION_KEY } from "./HeadScript";
 /* Counter + stroke drawing time, then the curtain wipe. */
 const COUNT_MS = 1000;
 const CURTAIN_MS = 600;
+/* Hard limit: the overlay is fully gone this long after the page STARTED
+   loading (spec: ≤ 1.6s). The overlay is visible from the very first paint,
+   but this code only runs once React has loaded, so the time already spent
+   loading is subtracted from the counter. Safety net: HeadScript.tsx. */
+const TOTAL_MS = 1600;
+/* The counter never runs shorter than this, even on a slow load. */
+const MIN_COUNT_MS = 300;
 
 /** Preloader — full-screen overlay (decorative). */
 export function Preloader() {
@@ -41,10 +48,12 @@ export function Preloader() {
     }
 
     let raf = 0;
-    const start = performance.now();
+    const start = performance.now(); // ms since the page started loading
+    // Shorten the counter by however long loading already took.
+    const countMs = Math.max(MIN_COUNT_MS, Math.min(COUNT_MS, TOTAL_MS - CURTAIN_MS - start));
     /* Counter 00 → 100 with an ease-out curve. */
     const tick = (now: number) => {
-      const t = Math.min(1, (now - start) / COUNT_MS);
+      const t = Math.min(1, (now - start) / countMs);
       const eased = 1 - Math.pow(1 - t, 3);
       counter.textContent = String(Math.round(eased * 100)).padStart(2, "0");
       if (t < 1) raf = requestAnimationFrame(tick);
@@ -57,7 +66,7 @@ export function Preloader() {
       root.style.transform = "translate3d(0, -100%, 0)";
       // Hero lines start rising while the curtain is mid-way.
       window.setTimeout(() => html.classList.remove("preloading"), CURTAIN_MS * 0.45);
-    }, COUNT_MS);
+    }, countMs);
 
     return () => {
       cancelAnimationFrame(raf);

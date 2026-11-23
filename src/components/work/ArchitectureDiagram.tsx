@@ -58,8 +58,9 @@ export function ArchitectureDiagram({ study }: { study: CaseStudy }) {
 
   return (
     <figure>
-      {/* Wide diagrams scroll sideways on phones */}
-      <div className="overflow-x-auto pb-2" data-lenis-prevent>
+      {/* Wide diagrams scroll sideways on phones.
+          tabIndex + role/label: keyboard users can focus it and scroll with ← → */}
+      <div className="overflow-x-auto pb-2" data-lenis-prevent tabIndex={0} role="region" aria-label={`${study.title} architecture (scrollable)`}>
         <svg
           viewBox={`0 0 ${width} ${height}`}
           className="block h-auto w-full min-w-[620px]"

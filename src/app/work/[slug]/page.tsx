@@ -51,7 +51,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 /** One labelled block of the case study (label column + content column). */
 function Block({ index, label, children, id }: { index: number; label: string; children: ReactNode; id: string }) {
   return (
-    <section aria-labelledby={id} className="border-line grid gap-6 border-t py-14 lg:grid-cols-12 lg:gap-8 lg:py-20">
+    // grid-cols-1 (= minmax(0,1fr)) on phones: lets wide content like the
+    // architecture diagram scroll inside its box instead of widening the page.
+    <section aria-labelledby={id} className="border-line grid grid-cols-1 gap-6 border-t py-14 lg:grid-cols-12 lg:gap-8 lg:py-20">
       {/* Label column — sticks while you read on desktop */}
       <div className="lg:col-span-3">
         <h2 id={id} className="label-mono text-accent-ink font-mono lg:sticky lg:top-28">

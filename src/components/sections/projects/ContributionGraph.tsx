@@ -72,15 +72,18 @@ export function ContributionGraph({ data }: { data: Contributions }) {
         </span>
       </figcaption>
 
-      {/* Scrolls sideways on small screens; most recent weeks on the right */}
-      <div className="overflow-x-auto pb-2" data-lenis-prevent>
+      {/* Scrolls sideways on small screens; most recent weeks on the right.
+          tabIndex + role/label: keyboard users can focus it and scroll with ← → */}
+      <div className="overflow-x-auto pb-2" data-lenis-prevent tabIndex={0} role="region" aria-label="GitHub contributions (scrollable)">
+        {/* Scales to the card's full width on desktop (h-auto keeps the
+            squares square); never narrower than its natural size, so on
+            phones it scrolls instead of shrinking into dots. */}
         <svg
           viewBox={`0 0 ${width} ${height}`}
-          width={width}
-          height={height}
           role="img"
           aria-label={`GitHub contribution heatmap: ${data.total} contributions in the last year`}
-          className="block min-w-full"
+          className="block h-auto w-full"
+          style={{ minWidth: width }}
         >
           {/* Month labels */}
           {monthLabels.map((m) => (

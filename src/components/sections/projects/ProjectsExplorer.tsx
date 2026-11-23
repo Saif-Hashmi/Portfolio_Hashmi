@@ -115,7 +115,7 @@ export function ProjectsExplorer({ projects }: { projects: Project[] }) {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search name, topic…"
-            className="border-line bg-surface/70 focus:border-accent placeholder:text-fg-secondary h-10 w-full rounded-full border pr-4 pl-10 text-sm outline-none transition-colors"
+            className="border-line bg-surface/70 focus:border-accent placeholder:text-fg-secondary h-10 w-full rounded-full border pr-4 pl-10 text-sm transition-colors"
           />
         </div>
       </div>

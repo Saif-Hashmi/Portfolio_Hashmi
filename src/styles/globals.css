@@ -186,7 +186,7 @@
      short laptop screens (≈700–800 px tall). Its MAX (7.4rem) keeps the
      longest headline line inside the 1320px container on big monitors.
      Make the hero bigger/smaller by changing the middle values.          */
-  --text-hero: clamp(2.75rem, min(7.4vw, 12.5vh), 7.4rem);
+  --text-hero: clamp(2.75rem, min(7.4vw, 12.5vh), 6.75rem); /* max 108px keeps the headline on 3 lines inside the 1320px content width */
   --text-display: clamp(2.5rem, 5.6vw, 6rem); /* big section lines, e.g. CONTACT */
   --text-h2: clamp(2rem, 3.6vw, 3.75rem); /* section headings */
   --text-h3: clamp(1.375rem, 1.8vw, 1.875rem); /* card / case study titles */
@@ -299,6 +299,13 @@
     outline: 2px solid var(--accent);
     outline-offset: 3px;
     border-radius: var(--radius-sm);
+  }
+
+  /* FORM FIELDS (CONTACT form) — these are underline-style fields with no
+     outline, so focus shows as a thicker accent underline instead:
+     1px accent border + 1px accent shadow = a clear 2px line. */
+  :where(input:not([type="search"], [type="checkbox"], [type="radio"]), textarea, select):focus-visible {
+    box-shadow: 0 1px 0 0 var(--accent);
   }
 
   /* Headings default to the display serif. */

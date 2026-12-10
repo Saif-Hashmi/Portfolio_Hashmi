@@ -171,7 +171,7 @@ export const site = {
     githubUsername: "Saif-Hashmi",
     github: "https://github.com/Saif-Hashmi",
     /** TODO: paste your LinkedIn profile URL. The icon is hidden until you do. */
-    linkedin: "TODO_LINKEDIN_URL",
+    linkedin: "https://www.linkedin.com/in/saif-ur-rehman-hashmi/",
     /** TODO: your public email. Shown in CONTACT, used by "Copy email". */
     email: "hashmisaif9@gmail.com",
     /** The résumé PDF in /public/resume. NAV "Resume ↓" and HERO button. */

@@ -8,3 +8,6 @@ next-env.d.ts
 .vercel
 npm-debug.log*
 .DS_Store
+
+# Personal notes (not part of the site)
+Docker-Portfolio-Guide.docx

@@ -143,7 +143,7 @@ export function ContactForm() {
             </svg>
             <div>
               <p className="font-serif text-4xl">Message sent.</p>
-              <p className="text-fg-secondary mt-3">Thanks for reaching out — I&apos;ll reply within 24 hours. A copy is on its way to your inbox.</p>
+              <p className="text-fg-secondary mt-3">Thanks for reaching out — I&apos;ll reply within 24 hours.</p>
             </div>
             <button type="button" onClick={() => setStatus("idle")} className="label-mono text-fg-secondary hover:text-fg underline underline-offset-4">
               Send another message
